@@ -1,0 +1,1 @@
+"""Locations tests package."""

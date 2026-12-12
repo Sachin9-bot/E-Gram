@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", "Noto Sans Tamil", Inter, system-ui, -apple-system, sans-serif;
+    background-color: #F8FAFC;
+    color: #102438;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid #087F80;
+    outline-offset: 2px;
+  }
+}
+
+.egram-district-map-tiles {
+  filter: saturate(0.75) hue-rotate(8deg) brightness(1.03) contrast(0.95);
+}

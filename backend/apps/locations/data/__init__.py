@@ -1,0 +1,1 @@
+"""Locations data package."""
