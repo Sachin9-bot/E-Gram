@@ -75,6 +75,10 @@ class PublicMetaView(APIView):
                 "district_name_en": district.name_en if district else "Krishnagiri",
                 "district_name_ta": district.name_ta if district else "கிருஷ்ணகிரி",
                 "district_lgd_code": district.lgd_code if district else None,
+                "district_official_lgd_code": (
+                    (district.official_lgd_code or district.lgd_code) if district else None
+                ),
+                "district_internal_code": district.internal_code if district else None,
                 "counts_verified": bool(district and district.counts_verified),
                 "verified_public_blocks": verified_public_blocks,
                 "verified_public_panchayats": verified_public_panchayats,
@@ -96,7 +100,15 @@ class PublicBlockListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     authentication_classes = []
     serializer_class = PublicBlockSerializer
-    search_fields = ["name_en", "name_ta", "lgd_code", "headquarters_en", "headquarters_ta"]
+    search_fields = [
+        "name_en",
+        "name_ta",
+        "lgd_code",
+        "official_lgd_code",
+        "internal_code",
+        "headquarters_en",
+        "headquarters_ta",
+    ]
     ordering_fields = ["name_en", "last_updated_at"]
     ordering = ["name_en"]
 
@@ -140,7 +152,15 @@ class PublicPanchayatListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     authentication_classes = []
     serializer_class = PublicPanchayatListSerializer
-    search_fields = ["name_en", "name_ta", "lgd_code", "block__name_en", "block__name_ta"]
+    search_fields = [
+        "name_en",
+        "name_ta",
+        "lgd_code",
+        "official_lgd_code",
+        "internal_code",
+        "block__name_en",
+        "block__name_ta",
+    ]
     ordering_fields = ["name_en", "last_updated_at"]
     ordering = ["name_en"]
 
@@ -151,7 +171,13 @@ class PublicPanchayatListView(generics.ListAPIView):
         )
         block_param = self.request.query_params.get("block", "")
         if block_param:
-            qs = apply_uuid_or_code_filter(qs, block_param, "block_id", "block__lgd_code")
+            qs = apply_uuid_or_code_filter(
+                qs,
+                block_param,
+                "block_id",
+                "block__lgd_code",
+                fallback_code_field="block__internal_code",
+            )
         return qs
 
 

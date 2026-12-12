@@ -145,13 +145,16 @@ export function PanchayatsPage() {
   const renderStatusBadges = (vp: PublicPanchayatItem) => (
     <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
       {vp.visibility === "DEMO" && <DemoBadge />}
-      {vp.verification_status === "verified" ? (
+      {vp.verification_status === "verified" && vp.visibility !== "DEMO" ? (
         <span className="inline-flex items-center gap-1 rounded-full border border-[#B0E4D2] bg-[#E5F6F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B6B52]">
           <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{t("blocksPage.verifiedPill")}</span>
         </span>
       ) : (
-        <VerificationBadge status={vp.verification_status} />
+        <VerificationBadge
+          status={vp.verification_status}
+          visibility={vp.visibility}
+        />
       )}
       <span
         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${

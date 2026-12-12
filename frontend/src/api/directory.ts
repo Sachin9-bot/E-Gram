@@ -26,6 +26,9 @@ export interface PublicMeta {
 export interface PublicBlockItem {
   id: string;
   lgd_code: string;
+  official_lgd_code?: string;
+  internal_code?: string;
+  effective_date?: string | null;
   name_en: string;
   name_ta: string;
   headquarters_en: string;
@@ -45,6 +48,11 @@ export interface PublicBlockItem {
 export interface PublicPanchayatItem {
   id: string;
   lgd_code: string;
+  official_lgd_code?: string;
+  internal_code?: string;
+  effective_date?: string | null;
+  habitations_count?: number | null;
+  wards_count?: number | null;
   name_en: string;
   name_ta: string;
   block_id: string;

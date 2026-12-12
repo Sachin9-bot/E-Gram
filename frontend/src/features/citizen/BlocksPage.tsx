@@ -105,13 +105,16 @@ export function BlocksPage() {
   const renderStatusBadges = (block: PublicBlockItem) => (
     <div className="flex flex-wrap items-center justify-end gap-1 shrink-0">
       {block.visibility === "DEMO" && <DemoBadge />}
-      {block.verification_status === "verified" ? (
+      {block.verification_status === "verified" && block.visibility !== "DEMO" ? (
         <span className="inline-flex items-center gap-1 rounded-full border border-[#B0E4D2] bg-[#E5F6F0] px-2 py-0.5 text-[11px] font-semibold text-[#0B6B52]">
           <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{t("blocksPage.verifiedPill")}</span>
         </span>
       ) : (
-        <VerificationBadge status={block.verification_status} />
+        <VerificationBadge
+          status={block.verification_status}
+          visibility={block.visibility}
+        />
       )}
     </div>
   );

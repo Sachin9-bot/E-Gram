@@ -40,6 +40,30 @@ def resolve_entity_panchayat_id(entity_type: str, entity_id: UUID) -> UUID | Non
     return getattr(obj, "panchayat_id", None)
 
 
+def resolve_entity_panchayat_map(pairs: list[tuple[str, UUID]]) -> dict[tuple[str, UUID], UUID | None]:
+    """Batch-resolve (entity_type, entity_id) -> panchayat_id without N+1 queries."""
+    grouped: dict[str, set[UUID]] = {}
+    for etype, eid in pairs:
+        if eid is not None and etype in ENTITY_MODEL_MAP:
+            grouped.setdefault(etype, set()).add(eid)
+
+    result: dict[tuple[str, UUID], UUID | None] = {}
+    for etype, ids in grouped.items():
+        if etype == EntityType.VILLAGE_PANCHAYAT:
+            existing = VillagePanchayat.objects.filter(id__in=ids).values_list("id", flat=True)
+            for pid in existing:
+                result[(etype, pid)] = pid
+        elif etype in {
+            EntityType.PUBLIC_FACILITY,
+            EntityType.DEVELOPMENT_WORK,
+            EntityType.ANNOUNCEMENT,
+        }:
+            model_cls = ENTITY_MODEL_MAP[etype]
+            for oid, pid in model_cls.objects.filter(id__in=ids).values_list("id", "panchayat_id"):
+                result[(etype, oid)] = pid
+    return result
+
+
 def assert_user_can_access_entity(user, entity_type: str, entity_id: UUID) -> object:
     """Ensure the entity exists and falls within the user's active jurisdiction."""
     model_cls = ENTITY_MODEL_MAP.get(entity_type)

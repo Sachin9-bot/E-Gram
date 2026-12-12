@@ -14,7 +14,11 @@ from apps.governance.serializers import (
 )
 
 
-def _get_public_attachments(entity_type: str, entity_id) -> list[dict]:
+def _get_public_attachments(
+    entity_type: str, entity_id, context: dict | None = None
+) -> list[dict]:
+    if context and "attachments_by_entity" in context:
+        return context["attachments_by_entity"].get(entity_id, [])
     qs = Attachment.objects.filter(
         entity_type=entity_type,
         entity_id=entity_id,
@@ -71,7 +75,7 @@ class PublicFacilitySerializer(SourceMetadataSerializerMixin, serializers.ModelS
         ]
 
     def get_attachments(self, obj: PublicFacility) -> list[dict]:
-        return _get_public_attachments(EntityType.PUBLIC_FACILITY, obj.id)
+        return _get_public_attachments(EntityType.PUBLIC_FACILITY, obj.id, self.context)
 
 
 class PublicDevelopmentWorkSerializer(SourceMetadataSerializerMixin, serializers.ModelSerializer):
@@ -112,7 +116,7 @@ class PublicDevelopmentWorkSerializer(SourceMetadataSerializerMixin, serializers
         ]
 
     def get_attachments(self, obj: DevelopmentWork) -> list[dict]:
-        return _get_public_attachments(EntityType.DEVELOPMENT_WORK, obj.id)
+        return _get_public_attachments(EntityType.DEVELOPMENT_WORK, obj.id, self.context)
 
 
 class PublicAnnouncementSerializer(SourceMetadataSerializerMixin, serializers.ModelSerializer):
@@ -156,7 +160,7 @@ class PublicAnnouncementSerializer(SourceMetadataSerializerMixin, serializers.Mo
         ]
 
     def get_attachments(self, obj: Announcement) -> list[dict]:
-        return _get_public_attachments(EntityType.ANNOUNCEMENT, obj.id)
+        return _get_public_attachments(EntityType.ANNOUNCEMENT, obj.id, self.context)
 
 
 class PublicSchemeSerializer(SourceMetadataSerializerMixin, serializers.ModelSerializer):

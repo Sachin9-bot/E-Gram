@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Badge, type BadgeProps } from "@/components/ui/Badge";
-import type { VerificationStatus } from "@/api/types";
+import type { VerificationStatus, VisibilityLevel } from "@/api/types";
 
 const STATUS_VARIANTS: Record<VerificationStatus, BadgeProps["variant"]> = {
   verified: "verified",
@@ -12,11 +12,20 @@ const STATUS_VARIANTS: Record<VerificationStatus, BadgeProps["variant"]> = {
   archived: "neutral",
 };
 
-export function VerificationBadge({ status }: { status: VerificationStatus }) {
+export function VerificationBadge({
+  status,
+  visibility,
+}: {
+  status: VerificationStatus;
+  visibility?: VisibilityLevel;
+}) {
   const { t } = useTranslation();
-  return (
-    <Badge variant={STATUS_VARIANTS[status] ?? "neutral"}>
-      {t(`verificationStatus.${status}`, { defaultValue: status })}
-    </Badge>
-  );
+  const isDemoApproved = status === "verified" && visibility === "DEMO";
+  const label = isDemoApproved
+    ? t("verificationStatus.demo_approved")
+    : t(`verificationStatus.${status}`, { defaultValue: status });
+  const variant: BadgeProps["variant"] = isDemoApproved
+    ? "demo"
+    : STATUS_VARIANTS[status] ?? "neutral";
+  return <Badge variant={variant}>{label}</Badge>;
 }

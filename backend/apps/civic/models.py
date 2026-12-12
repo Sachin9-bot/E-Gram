@@ -73,6 +73,12 @@ class PublicFacility(SourceGovernedModel):
             models.Index(
                 fields=["panchayat", "category", "verification_status", "visibility"]
             ),
+            models.Index(
+                fields=["verification_status", "visibility", "operational_status"]
+            ),
+            models.Index(
+                fields=["category", "verification_status", "visibility"]
+            ),
         ]
 
     def __str__(self) -> str:
@@ -115,6 +121,9 @@ class DevelopmentWork(SourceGovernedModel):
                     "visibility",
                 ]
             ),
+            models.Index(
+                fields=["verification_status", "visibility", "work_status", "financial_year"]
+            ),
         ]
 
     def __str__(self) -> str:
@@ -155,6 +164,10 @@ class Announcement(SourceGovernedModel):
             models.Index(
                 fields=["panchayat", "announcement_type", "verification_status", "visibility"]
             ),
+            models.Index(
+                fields=["district", "verification_status", "visibility", "announcement_type"]
+            ),
+            models.Index(fields=["event_date"]),
         ]
 
     def __str__(self) -> str:

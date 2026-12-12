@@ -29,7 +29,7 @@ import {
 import { useCurrentUser } from "@/api/auth";
 import { useFacilityCategories } from "@/api/civic";
 import { ApiError } from "@/api/client";
-import type { VerificationStatus } from "@/api/types";
+import type { VerificationStatus, VisibilityLevel } from "@/api/types";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/StateView";
 import { VerificationBadge } from "@/components/common/VerificationBadge";
@@ -166,18 +166,21 @@ export function PanchayatAdminPage() {
   };
 
   const renderStatusBadges = (
-    visibility: string,
+    visibility: VisibilityLevel,
     verificationStatus: VerificationStatus,
   ) => (
     <div className="flex flex-wrap items-center gap-1.5 shrink-0">
       {visibility === "DEMO" && <DemoBadge />}
-      {verificationStatus === "verified" ? (
+      {verificationStatus === "verified" && visibility !== "DEMO" ? (
         <span className="inline-flex items-center gap-1 rounded-full border border-[#B0E4D2] bg-[#E5F6F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B6B52]">
           <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{t("blocksPage.verifiedPill")}</span>
         </span>
       ) : (
-        <VerificationBadge status={verificationStatus} />
+        <VerificationBadge
+          status={verificationStatus}
+          visibility={visibility}
+        />
       )}
     </div>
   );

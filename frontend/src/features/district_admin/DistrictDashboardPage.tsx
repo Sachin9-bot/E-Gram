@@ -27,7 +27,7 @@ import {
 } from "recharts";
 import { useAdminBlocks } from "@/api/admin";
 import { getDashboardExportUrl, useDashboardSummary } from "@/api/analytics";
-import type { VerificationStatus } from "@/api/types";
+import type { VerificationStatus, VisibilityLevel } from "@/api/types";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/StateView";
 import { VerificationBadge } from "@/components/common/VerificationBadge";
@@ -46,12 +46,14 @@ export function DistrictDashboardPage() {
   const { t } = useTranslation();
   const [blockFilter, setBlockFilter] = useState("");
   const [visibilityFilter, setVisibilityFilter] = useState("");
+  const [financialYear, setFinancialYear] = useState("");
   const [staleDays, setStaleDays] = useState(90);
 
   const blocksQuery = useAdminBlocks();
   const dashboardQuery = useDashboardSummary({
     block: blockFilter || undefined,
     visibility: visibilityFilter || undefined,
+    financialYear: financialYear || undefined,
     staleDays,
   });
 
@@ -64,6 +66,7 @@ export function DistrictDashboardPage() {
   const exportUrl = getDashboardExportUrl({
     block: blockFilter || undefined,
     visibility: visibilityFilter || undefined,
+    financialYear: financialYear || undefined,
     staleDays,
   });
 
@@ -97,6 +100,32 @@ export function DistrictDashboardPage() {
       iconBoxClassName: "bg-[#EAE2FD] text-[#5B35B5]",
     },
   ];
+
+  const secondaryMetrics = [
+    { label: "Total Facilities", value: String(data.totals.facilities_total) },
+    { label: "Total Development Works", value: String(data.totals.works_total) },
+    {
+      label: t("adminPortal.approvedCount"),
+      value: String(data.totals.approved_records_count ?? 0),
+    },
+    {
+      label: t("adminPortal.correctionRequiredCount"),
+      value: String(data.totals.correction_required_count ?? 0),
+    },
+    {
+      label: t("adminPortal.rejectedCount"),
+      value: String(data.totals.rejected_records_count ?? 0),
+    },
+    {
+      label: t("adminPortal.completenessScore"),
+      value: `${data.totals.data_completeness_pct ?? 0}%`,
+    },
+  ];
+
+  const facCats = data.distributions?.facility_categories ?? [];
+  const workStatuses = data.distributions?.work_statuses ?? [];
+  const fyDist = data.distributions?.financial_years ?? [];
+  const recentActivity = data.distributions?.recent_activity ?? [];
 
   return (
     <div className="space-y-5">
@@ -137,8 +166,8 @@ export function DistrictDashboardPage() {
 
       {/* Filters toolbar */}
       <section className="rounded-2xl border border-[#DCE5EC] bg-white p-4 shadow-soft print:hidden">
-        <div className="grid gap-3 md:grid-cols-12 items-end">
-          <div className="md:col-span-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 items-end">
+          <div className="lg:col-span-3">
             <label
               htmlFor="dash-block-filter"
               className="flex items-center gap-1.5 text-xs font-semibold text-[#102438] mb-1.5"
@@ -161,13 +190,13 @@ export function DistrictDashboardPage() {
             </select>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="lg:col-span-2">
             <label
               htmlFor="dash-vis-filter"
               className="flex items-center gap-1.5 text-xs font-semibold text-[#102438] mb-1.5"
             >
               <Layers className="h-3.5 w-3.5 text-[#087F80]" aria-hidden="true" />
-              <span>Visibility Classification</span>
+              <span>Visibility</span>
             </label>
             <select
               id="dash-vis-filter"
@@ -175,14 +204,36 @@ export function DistrictDashboardPage() {
               onChange={(e) => setVisibilityFilter(e.target.value)}
               className="h-10 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] px-3 text-xs sm:text-sm text-[#102438] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             >
-              <option value="">All Classifications</option>
+              <option value="">All</option>
               <option value="PUBLIC">PUBLIC</option>
               <option value="DEMO">DEMO</option>
               <option value="INTERNAL">INTERNAL</option>
             </select>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="dash-fy-filter"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#102438] mb-1.5"
+            >
+              <Calendar className="h-3.5 w-3.5 text-[#087F80]" aria-hidden="true" />
+              <span>{t("adminPortal.financialYearFilter")}</span>
+            </label>
+            <select
+              id="dash-fy-filter"
+              value={financialYear}
+              onChange={(e) => setFinancialYear(e.target.value)}
+              className="h-10 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] px-3 text-xs sm:text-sm text-[#102438] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+            >
+              <option value="">{t("adminPortal.allYears")}</option>
+              <option value="2026-27">2026-27</option>
+              <option value="2025-26">2025-26</option>
+              <option value="2024-25">2024-25</option>
+              <option value="2023-24">2023-24</option>
+            </select>
+          </div>
+
+          <div className="lg:col-span-3">
             <label
               htmlFor="dash-stale-days"
               className="flex items-center gap-1.5 text-xs font-semibold text-[#102438] mb-1.5"
@@ -203,11 +254,11 @@ export function DistrictDashboardPage() {
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="sm:col-span-2 lg:col-span-2">
             <button
               type="button"
               onClick={() => dashboardQuery.refetch()}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-3 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#004D60] hover:bg-[#087F80] px-3 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors"
             >
               <Filter className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Apply Filters</span>
@@ -244,6 +295,23 @@ export function DistrictDashboardPage() {
             </div>
           );
         })}
+      </section>
+
+      {/* Secondary workflow & completeness strip */}
+      <section className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
+        {secondaryMetrics.map((m) => (
+          <div
+            key={m.label}
+            className="rounded-xl border border-[#DCE5EC] bg-white px-3.5 py-2.5 shadow-soft"
+          >
+            <div className="text-[11px] font-medium text-[#64748B] truncate">
+              {m.label}
+            </div>
+            <div className="text-base font-bold text-[#06283B] mt-0.5">
+              {m.value}
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* Chart + Block-Wise Completeness Summary */}
@@ -394,6 +462,7 @@ export function DistrictDashboardPage() {
                       <td className="px-3.5 py-2.5">
                         <VerificationBadge
                           status={rec.verification_status as VerificationStatus}
+                          visibility={rec.visibility as VisibilityLevel}
                         />
                       </td>
                     </tr>
@@ -450,6 +519,94 @@ export function DistrictDashboardPage() {
           )}
         </section>
       </div>
+
+      {/* Category, Status & Financial Year Distributions */}
+      {(facCats.length > 0 || workStatuses.length > 0 || fyDist.length > 0) && (
+        <div className="grid gap-5 lg:grid-cols-3">
+          {facCats.length > 0 && (
+            <section className="rounded-2xl border border-[#DCE5EC] bg-white p-5 shadow-soft space-y-3">
+              <h2 className="text-sm font-bold text-[#06283B]">
+                {t("adminPortal.facilityCategoryChartTitle")}
+              </h2>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={facCats} layout="vertical" margin={{ left: 10 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <YAxis dataKey="name_en" type="category" width={115} tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#087F80" radius={[0, 3, 3, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
+
+          {workStatuses.length > 0 && (
+            <section className="rounded-2xl border border-[#DCE5EC] bg-white p-5 shadow-soft space-y-3">
+              <h2 className="text-sm font-bold text-[#06283B]">
+                {t("adminPortal.workStatusChartTitle")}
+              </h2>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={workStatuses}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="work_status" tick={{ fontSize: 10 }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#06283B" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
+
+          {fyDist.length > 0 && (
+            <section className="rounded-2xl border border-[#DCE5EC] bg-white p-5 shadow-soft space-y-3">
+              <h2 className="text-sm font-bold text-[#06283B]">
+                {t("adminPortal.financialYearChartTitle")}
+              </h2>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={fyDist}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="financial_year" tick={{ fontSize: 11 }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#D97706" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {recentActivity.length > 0 && (
+        <section className="rounded-2xl border border-[#DCE5EC] bg-white p-5 shadow-soft space-y-3">
+          <h2 className="text-sm font-bold text-[#06283B]">
+            {t("adminPortal.recentActivityTitle")}
+          </h2>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+            {recentActivity.slice(0, 8).map((act) => (
+              <div
+                key={act.id}
+                className="rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2"
+              >
+                <div className="font-semibold text-[#06283B] flex items-center justify-between gap-2">
+                  <span>{act.action}</span>
+                  <span className="text-[10px] font-mono text-[#64748B]">
+                    {act.entity_type}
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#475569] mt-0.5 truncate">
+                  {act.actor_username || "system"} ({act.actor_role})
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <p className="text-xs text-[#64748B]">
         Report generated at: {new Date(data.generated_at).toLocaleString()}

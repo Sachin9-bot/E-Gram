@@ -48,7 +48,7 @@ export function DevelopmentBlockGrid({
         <EmptyState />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
-          {blocks.slice(0, 10).map((block) => (
+          {blocks.slice(0, 12).map((block) => (
             <DevelopmentBlockCard key={block.id} block={block} />
           ))}
         </div>

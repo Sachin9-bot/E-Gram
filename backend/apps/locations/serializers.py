@@ -11,6 +11,8 @@ class PublicMetaSerializer(serializers.Serializer):
     district_name_en = serializers.CharField(allow_null=True)
     district_name_ta = serializers.CharField(allow_null=True)
     district_lgd_code = serializers.CharField(allow_null=True)
+    district_official_lgd_code = serializers.CharField(allow_null=True, required=False)
+    district_internal_code = serializers.CharField(allow_null=True, required=False)
     counts_verified = serializers.BooleanField()
     verified_public_blocks = serializers.IntegerField()
     verified_public_panchayats = serializers.IntegerField()
@@ -29,6 +31,9 @@ class PublicBlockSerializer(SourceMetadataSerializerMixin, serializers.ModelSeri
         fields = [
             "id",
             "lgd_code",
+            "official_lgd_code",
+            "internal_code",
+            "effective_date",
             "name_en",
             "name_ta",
             "headquarters_en",
@@ -58,6 +63,9 @@ class PublicPanchayatListSerializer(SourceMetadataSerializerMixin, serializers.M
         fields = [
             "id",
             "lgd_code",
+            "official_lgd_code",
+            "internal_code",
+            "effective_date",
             "name_en",
             "name_ta",
             "block_id",
@@ -94,6 +102,8 @@ class PublicPanchayatDetailSerializer(PublicPanchayatListSerializer):
             "overview_en",
             "overview_ta",
             "office_address",
+            "habitations_count",
+            "wards_count",
             "latitude",
             "longitude",
             "official_portal_url",

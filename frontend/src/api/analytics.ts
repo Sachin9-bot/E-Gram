@@ -56,21 +56,44 @@ export interface DashboardSummary {
     announcements_total: number;
     announcements_verified: number;
     pending_reviews_count: number;
+    approved_records_count?: number;
+    correction_required_count?: number;
+    rejected_records_count?: number;
+    draft_records_count?: number;
     stale_records_count: number;
+    data_completeness_pct?: number;
   };
   block_summaries: DashboardBlockSummary[];
   stale_records: StaleRecordItem[];
   source_coverage: SourceCoverageItem[];
+  distributions?: {
+    facility_categories: Array<{ name_en: string; name_ta: string; slug: string; count: number }>;
+    work_statuses: Array<{ work_status: string; count: number }>;
+    financial_years: Array<{ financial_year: string; count: number }>;
+    review_statuses: Array<{ decision: string; count: number }>;
+    recent_activity: Array<{
+      id: string;
+      action: string;
+      entity_type: string;
+      actor_username: string | null;
+      actor_role: string;
+      created_at: string;
+    }>;
+  };
 }
 
 export function useDashboardSummary(params: {
   block?: string;
   visibility?: string;
+  panchayat?: string;
+  financialYear?: string;
   staleDays?: number;
 }) {
   const qs = buildQueryString({
     block: params.block,
     visibility: params.visibility,
+    panchayat: params.panchayat,
+    financial_year: params.financialYear,
     stale_days: params.staleDays,
   });
   return useQuery({
@@ -83,11 +106,15 @@ export function useDashboardSummary(params: {
 export function getDashboardExportUrl(params: {
   block?: string;
   visibility?: string;
+  panchayat?: string;
+  financialYear?: string;
   staleDays?: number;
 }): string {
   const qs = buildQueryString({
     block: params.block,
     visibility: params.visibility,
+    panchayat: params.panchayat,
+    financial_year: params.financialYear,
     stale_days: params.staleDays,
   });
   return `${API_BASE}/admin/dashboard/export/${qs}`;

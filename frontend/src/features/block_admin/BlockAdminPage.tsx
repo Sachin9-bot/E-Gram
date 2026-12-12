@@ -653,13 +653,16 @@ export function BlockAdminPage() {
                     {vp.lgd_code}
                   </TableCell>
                   <TableCell>
-                    {vp.verification_status === "verified" ? (
+                    {vp.verification_status === "verified" && vp.visibility !== "DEMO" ? (
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#B0E4D2] bg-[#E5F6F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B6B52]">
                         <Check className="h-3 w-3" aria-hidden="true" />
                         <span>{t("blocksPage.verifiedPill")}</span>
                       </span>
                     ) : (
-                      <VerificationBadge status={vp.verification_status} />
+                      <VerificationBadge
+                        status={vp.verification_status}
+                        visibility={vp.visibility}
+                      />
                     )}
                   </TableCell>
                   <TableCell className="text-right">{vp.draft_count}</TableCell>

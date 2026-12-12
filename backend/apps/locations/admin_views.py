@@ -1,8 +1,10 @@
 """Jurisdiction-scoped admin views for Development Blocks and Village Panchayats."""
-from django.db.models import Count, Q
+from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, mixins, serializers, viewsets
 
+from apps.civic.models import DevelopmentWork, PublicFacility
 from apps.core.permissions import HasAnyAdminRole, get_allowed_block_ids
 from apps.governance.admin_mixins import JurisdictionScopedRecordMixin
 from apps.governance.models import EntityType, VerificationStatus
@@ -19,6 +21,8 @@ class AdminBlockOverviewSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "lgd_code",
+            "official_lgd_code",
+            "internal_code",
             "name_en",
             "name_ta",
             "headquarters_en",
@@ -44,6 +48,8 @@ class AdminPanchayatSerializer(SourceMetadataSerializerMixin, serializers.ModelS
         fields = [
             "id",
             "lgd_code",
+            "official_lgd_code",
+            "internal_code",
             "name_en",
             "name_ta",
             "block_name_en",
@@ -51,6 +57,8 @@ class AdminPanchayatSerializer(SourceMetadataSerializerMixin, serializers.ModelS
             "overview_en",
             "overview_ta",
             "office_address",
+            "habitations_count",
+            "wards_count",
             "latitude",
             "longitude",
             "official_portal_url",
@@ -70,6 +78,8 @@ class AdminPanchayatSerializer(SourceMetadataSerializerMixin, serializers.ModelS
         read_only_fields = [
             "id",
             "lgd_code",
+            "official_lgd_code",
+            "internal_code",
             "name_en",
             "name_ta",
             "verification_status",
@@ -102,6 +112,19 @@ class AdminBlockListView(generics.ListAPIView):
         )
 
 
+def _count_subquery(model_cls, statuses: list[str]) -> Coalesce:
+    qs = (
+        model_cls.objects.filter(
+            panchayat_id=OuterRef("pk"),
+            verification_status__in=statuses,
+        )
+        .values("panchayat_id")
+        .annotate(c=Count("id"))
+        .values("c")
+    )
+    return Coalesce(Subquery(qs, output_field=IntegerField()), 0)
+
+
 @extend_schema(tags=["Admin Directory"])
 class AdminPanchayatViewSet(
     JurisdictionScopedRecordMixin,
@@ -118,44 +141,22 @@ class AdminPanchayatViewSet(
     panchayat_lookup_field = "id"
     pagination_class = None
     queryset = VillagePanchayat.objects.select_related("block", "source").annotate(
-        draft_count=Count(
-            "facilities",
-            filter=Q(facilities__verification_status=VerificationStatus.DRAFT),
-            distinct=True,
-        )
-        + Count(
-            "development_works",
-            filter=Q(development_works__verification_status=VerificationStatus.DRAFT),
-            distinct=True,
+        draft_count=(
+            _count_subquery(PublicFacility, [VerificationStatus.DRAFT])
+            + _count_subquery(DevelopmentWork, [VerificationStatus.DRAFT])
         ),
-        submitted_count=Count(
-            "facilities",
-            filter=Q(
-                facilities__verification_status__in=[
-                    VerificationStatus.SUBMITTED,
-                    VerificationStatus.UNDER_REVIEW,
-                ]
-            ),
-            distinct=True,
-        )
-        + Count(
-            "development_works",
-            filter=Q(
-                development_works__verification_status__in=[
-                    VerificationStatus.SUBMITTED,
-                    VerificationStatus.UNDER_REVIEW,
-                ]
-            ),
-            distinct=True,
+        submitted_count=(
+            _count_subquery(
+                PublicFacility,
+                [VerificationStatus.SUBMITTED, VerificationStatus.UNDER_REVIEW],
+            )
+            + _count_subquery(
+                DevelopmentWork,
+                [VerificationStatus.SUBMITTED, VerificationStatus.UNDER_REVIEW],
+            )
         ),
-        verified_count=Count(
-            "facilities",
-            filter=Q(facilities__verification_status=VerificationStatus.VERIFIED),
-            distinct=True,
-        )
-        + Count(
-            "development_works",
-            filter=Q(development_works__verification_status=VerificationStatus.VERIFIED),
-            distinct=True,
+        verified_count=(
+            _count_subquery(PublicFacility, [VerificationStatus.VERIFIED])
+            + _count_subquery(DevelopmentWork, [VerificationStatus.VERIFIED])
         ),
     )

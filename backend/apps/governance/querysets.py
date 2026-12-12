@@ -1,7 +1,7 @@
 """Shared queryset helpers enforcing public visibility and verification isolation."""
 import uuid
 from django.conf import settings
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from apps.governance.models import VerificationStatus, VisibilityLevel
 
 
@@ -10,8 +10,9 @@ def apply_uuid_or_code_filter(
     raw_value: str,
     uuid_field: str,
     code_field: str,
+    fallback_code_field: str | None = None,
 ) -> QuerySet:
-    """Filter by UUID column when valid UUID, otherwise case-insensitive code field."""
+    """Filter by UUID column when valid UUID, otherwise case-insensitive code field(s)."""
     cleaned = raw_value.strip()
     if not cleaned:
         return queryset
@@ -19,7 +20,10 @@ def apply_uuid_or_code_filter(
         parsed_uuid = uuid.UUID(cleaned)
         return queryset.filter(**{uuid_field: parsed_uuid})
     except ValueError:
-        return queryset.filter(**{f"{code_field}__iexact": cleaned})
+        cond = Q(**{f"{code_field}__iexact": cleaned})
+        if fallback_code_field:
+            cond |= Q(**{f"{fallback_code_field}__iexact": cleaned})
+        return queryset.filter(cond)
 
 
 def filter_public_records(queryset: QuerySet, request) -> QuerySet:

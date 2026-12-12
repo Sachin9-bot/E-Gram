@@ -203,7 +203,7 @@ export function AnnouncementsPage() {
 
                           <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                             {item.visibility === "DEMO" && <DemoBadge />}
-                            {item.verification_status === "verified" ? (
+                            {item.verification_status === "verified" && item.visibility !== "DEMO" ? (
                               <span className="inline-flex items-center gap-1 rounded-full border border-[#B0E4D2] bg-[#E5F6F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B6B52]">
                                 <Check
                                   className="h-3 w-3 shrink-0"
@@ -212,7 +212,10 @@ export function AnnouncementsPage() {
                                 <span>{t("blocksPage.verifiedPill")}</span>
                               </span>
                             ) : (
-                              <VerificationBadge status={item.verification_status} />
+                              <VerificationBadge
+                                status={item.verification_status}
+                                visibility={item.visibility}
+                              />
                             )}
                           </div>
                         </div>

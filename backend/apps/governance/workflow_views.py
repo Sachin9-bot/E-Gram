@@ -15,7 +15,7 @@ from apps.core.permissions import (
 )
 from apps.governance.admin_mixins import (
     assert_user_can_access_entity,
-    resolve_entity_panchayat_id,
+    resolve_entity_panchayat_map,
 )
 from apps.governance.models import (
     EntityType,
@@ -198,13 +198,13 @@ class ReviewQueueListView(generics.ListAPIView):
             return qs
 
         allowed_panchayats = get_allowed_panchayat_ids(self.request.user)
-        matching_ids = []
-        for req in qs:
-            pid = resolve_entity_panchayat_id(
-                req.submission.entity_type, req.submission.entity_id
-            )
-            if pid is not None and pid in allowed_panchayats:
-                matching_ids.append(req.id)
+        rows = list(qs.values_list("id", "submission__entity_type", "submission__entity_id"))
+        panchayat_map = resolve_entity_panchayat_map([(et, eid) for _, et, eid in rows])
+        matching_ids = [
+            rid
+            for rid, et, eid in rows
+            if panchayat_map.get((et, eid)) in allowed_panchayats
+        ]
         return qs.filter(id__in=matching_ids)
 
 
@@ -296,13 +296,15 @@ class AuditEventListView(generics.ListAPIView):
             return qs
 
         allowed_panchayats = get_allowed_panchayat_ids(self.request.user)
+        recent = list(qs[:500].values_list("id", "actor_id", "entity_type", "entity_id"))
+        panchayat_map = resolve_entity_panchayat_map(
+            [(et, eid) for _, _, et, eid in recent if eid and et in EntityType.values]
+        )
         allowed_ids = []
-        for event in qs[:500]:
-            if event.actor_id == self.request.user.id:
-                allowed_ids.append(event.id)
+        for ev_id, actor_id, et, eid in recent:
+            if actor_id == self.request.user.id:
+                allowed_ids.append(ev_id)
                 continue
-            if event.entity_id and event.entity_type in EntityType.values:
-                pid = resolve_entity_panchayat_id(event.entity_type, event.entity_id)
-                if pid is not None and pid in allowed_panchayats:
-                    allowed_ids.append(event.id)
+            if eid and et in EntityType.values and panchayat_map.get((et, eid)) in allowed_panchayats:
+                allowed_ids.append(ev_id)
         return qs.filter(id__in=allowed_ids)

@@ -99,13 +99,37 @@ export function PanchayatProfilePage() {
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-navy-800">
               {displayName}
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
-              {t("directory.codeLabel")}: <span className="font-mono">{vp.lgd_code}</span>
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <span>
+                {t("directory.officialLgdLabel")}:{" "}
+                <span className="font-mono">
+                  {vp.official_lgd_code || <NotAvailableText />}
+                </span>
+              </span>
+              <span>
+                {t("directory.internalIdLabel")}:{" "}
+                <span className="font-mono">{vp.internal_code || vp.lgd_code}</span>
+              </span>
+              {vp.habitations_count != null && (
+                <span>
+                  {t("directory.habitationsCountLabel")}:{" "}
+                  <strong className="text-slate-700">{vp.habitations_count}</strong>
+                </span>
+              )}
+              {vp.wards_count != null && (
+                <span>
+                  {t("directory.wardsCountLabel")}:{" "}
+                  <strong className="text-slate-700">{vp.wards_count}</strong>
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {vp.visibility === "DEMO" && <DemoBadge />}
-            <VerificationBadge status={vp.verification_status} />
+            <VerificationBadge
+              status={vp.verification_status}
+              visibility={vp.visibility}
+            />
           </div>
         </div>
 
@@ -136,10 +160,10 @@ export function PanchayatProfilePage() {
                   href={vp.official_portal_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-teal-700 underline"
+                  className="inline-flex items-start gap-1 break-all text-teal-700 underline"
                 >
                   <span>{vp.official_portal_url}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 </a>
               ) : (
                 <NotAvailableText />
