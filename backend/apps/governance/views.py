@@ -1,13 +1,20 @@
 """Governance public/admin attachment streaming, upload validation, and DataSource views."""
 import hashlib
+import json
+import os
 import uuid
 from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 import puremagic
 from django.conf import settings
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
+from django.utils.http import content_disposition_header
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, parsers, serializers, status
+from rest_framework.exceptions import APIException
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -31,7 +38,81 @@ ALLOWED_MIME_BY_EXT = {
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
-def _stream_private_attachment(attachment: Attachment) -> FileResponse:
+class AttachmentStorageError(APIException):
+    """Raised when external private attachment storage fails."""
+
+    status_code = status.HTTP_502_BAD_GATEWAY
+    default_detail = "Private attachment storage request failed."
+    default_code = "attachment_storage_error"
+
+
+def _blob_token() -> str:
+    return os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
+
+
+def _is_vercel_blob_url(url: str) -> bool:
+    parsed = urlparse(url)
+    hostname = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and hostname.endswith(".blob.vercel-storage.com")
+
+
+def _store_private_attachment(stored_filename: str, content: bytes, mime_type: str) -> str:
+    token = _blob_token()
+    if token:
+        req = Request(
+            f"https://blob.vercel-storage.com/attachments/{stored_filename}",
+            data=content,
+            method="PUT",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "x-vercel-access": "private",
+                "x-content-type": mime_type or "application/octet-stream",
+                "x-add-random-suffix": "0",
+            },
+        )
+        try:
+            with urlopen(req, timeout=20) as resp:  # noqa: S310
+                payload = json.loads(resp.read().decode("utf-8"))
+        except (HTTPError, URLError, json.JSONDecodeError) as exc:
+            raise AttachmentStorageError() from exc
+        blob_url = payload.get("url")
+        if not isinstance(blob_url, str) or not _is_vercel_blob_url(blob_url):
+            raise AttachmentStorageError()
+        return blob_url
+
+    storage_root = Path(settings.PRIVATE_STORAGE_ROOT).resolve()
+    storage_root.mkdir(parents=True, exist_ok=True)
+    dest_path = storage_root / stored_filename
+    dest_path.write_bytes(content)
+    return stored_filename
+
+
+def _stream_private_attachment(attachment: Attachment) -> HttpResponse | FileResponse:
+    if attachment.stored_path.startswith("https://"):
+        token = _blob_token()
+        if not token or not _is_vercel_blob_url(attachment.stored_path):
+            raise Http404("Attachment file missing.")
+        req = Request(
+            attachment.stored_path,
+            method="GET",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        try:
+            with urlopen(req, timeout=20) as resp:  # noqa: S310
+                body = resp.read()
+        except (HTTPError, URLError) as exc:
+            raise Http404("Attachment file missing.") from exc
+
+        response = HttpResponse(
+            body,
+            content_type=attachment.mime_type or "application/octet-stream",
+        )
+        response["Content-Disposition"] = content_disposition_header(
+            as_attachment=True, filename=attachment.original_filename
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
     storage_root = Path(settings.PRIVATE_STORAGE_ROOT).resolve()
     candidate_path = (storage_root / attachment.stored_path).resolve()
     if not str(candidate_path).startswith(str(storage_root)) or not candidate_path.is_file():
@@ -163,18 +244,15 @@ class AdminAttachmentListCreateView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        storage_root = Path(settings.PRIVATE_STORAGE_ROOT).resolve()
-        storage_root.mkdir(parents=True, exist_ok=True)
         stored_filename = f"{uuid.uuid4().hex}{ext}"
-        dest_path = storage_root / stored_filename
-        dest_path.write_bytes(content)
+        stored_path = _store_private_attachment(stored_filename, content, detected_mime)
 
         digest = hashlib.sha256(content).hexdigest()
         attachment = Attachment.objects.create(
             entity_type=entity_type,
             entity_id=entity_id,
             original_filename=original_name[:255],
-            stored_path=stored_filename,
+            stored_path=stored_path,
             mime_type=detected_mime,
             file_size_bytes=len(content),
             sha256_checksum=digest,
