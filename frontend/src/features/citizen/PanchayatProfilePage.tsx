@@ -89,24 +89,24 @@ export function PanchayatProfilePage() {
         <Alert variant="demo">{t("directory.demoNoticeWarning")}</Alert>
       )}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-teal-700">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium uppercase tracking-wide text-teal-700 break-words">
               {pickLocalized(vp.district_name_en, vp.district_name_ta, i18n.language)} →{" "}
               {blockName}
             </p>
-            <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-navy-800">
+            <h1 className="mt-1 text-xl sm:text-3xl font-bold text-navy-800 break-words leading-tight">
               {displayName}
             </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-              <span>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <span className="break-all">
                 {t("directory.officialLgdLabel")}:{" "}
                 <span className="font-mono">
                   {vp.official_lgd_code || <NotAvailableText />}
                 </span>
               </span>
-              <span>
+              <span className="break-all">
                 {t("directory.internalIdLabel")}:{" "}
                 <span className="font-mono">{vp.internal_code || vp.lgd_code}</span>
               </span>
@@ -124,7 +124,7 @@ export function PanchayatProfilePage() {
               )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {vp.visibility === "DEMO" && <DemoBadge />}
             <VerificationBadge
               status={vp.verification_status}
@@ -134,20 +134,20 @@ export function PanchayatProfilePage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 pt-3 border-t border-slate-100 text-sm">
-          <div>
+          <div className="min-w-0">
             <h2 className="font-semibold text-navy-800 mb-1">
               {t("directory.overviewLabel")}
             </h2>
-            <p className="text-slate-700 leading-relaxed">
+            <p className="text-slate-700 leading-relaxed break-words">
               {overview || <NotAvailableText variant="awaitingVerification" />}
             </p>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             <div>
               <h2 className="font-semibold text-navy-800 mb-1">
                 {t("directory.officeAddressLabel")}
               </h2>
-              <p className="text-slate-700">
+              <p className="text-slate-700 break-words">
                 {vp.office_address || <NotAvailableText />}
               </p>
             </div>
@@ -160,7 +160,7 @@ export function PanchayatProfilePage() {
                   href={vp.official_portal_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-start gap-1 break-all text-teal-700 underline"
+                  className="inline-flex min-h-[44px] sm:min-h-0 items-start gap-1 break-all text-teal-700 underline"
                 >
                   <span>{vp.official_portal_url}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -184,7 +184,7 @@ export function PanchayatProfilePage() {
         <h2 className="text-lg font-semibold text-navy-800">
           {t("directory.profileSummaryTitle")}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-3 grid-cols-1 min-[420px]:grid-cols-3">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-sm">

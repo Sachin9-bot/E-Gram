@@ -25,6 +25,16 @@ export function DemoModeProvider({ children }: { children: ReactNode }) {
       } catch {
         // Ignore storage access errors.
       }
+      if (!next) {
+        if (typeof caches !== "undefined") {
+          void caches.delete("egram-public-demo-cache");
+        }
+        if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+          navigator.serviceWorker.controller?.postMessage({
+            type: "PURGE_DEMO_CACHE",
+          });
+        }
+      }
       return next;
     });
   };

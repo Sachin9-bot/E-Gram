@@ -56,6 +56,7 @@ interface ServiceShortcutCardProps {
   title: string;
   icon: LucideIcon;
   tone: ServiceCardTone;
+  className?: string;
 }
 
 export function ServiceShortcutCard({
@@ -63,17 +64,18 @@ export function ServiceShortcutCard({
   title,
   icon: Icon,
   tone,
+  className = "",
 }: ServiceShortcutCardProps) {
   const styles = TONE_STYLES[tone];
 
   return (
     <Link
       to={to}
-      className={`group flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-3.5 shadow-[0_1px_2px_rgba(6,40,59,0.03)] transition-all hover:-translate-y-0.5 hover:shadow-soft ${styles.container}`}
+      className={`group flex min-h-[56px] items-center justify-between gap-2 rounded-xl border px-3 py-3 sm:px-3.5 sm:py-3.5 shadow-[0_1px_2px_rgba(6,40,59,0.03)] transition-all hover:-translate-y-0.5 hover:shadow-soft ${styles.container} ${className}`}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <Icon className={`h-6 w-6 shrink-0 ${styles.icon}`} aria-hidden="true" />
-        <span className="text-[13px] font-semibold text-[#102438] leading-snug">
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <Icon className={`h-5 w-5 sm:h-6 sm:w-6 shrink-0 ${styles.icon}`} aria-hidden="true" />
+        <span className="text-xs sm:text-[13px] font-semibold text-[#102438] leading-snug break-words">
           {title}
         </span>
       </div>

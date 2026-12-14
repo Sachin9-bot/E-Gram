@@ -63,7 +63,7 @@ export function DistrictMapPreview({ blocks }: DistrictMapPreviewProps) {
         <button
           type="button"
           onClick={() => setFullMapOpen(true)}
-          className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white/95 hover:bg-white px-3 py-1.5 text-xs font-semibold text-[#06283B] shadow-sm transition-colors"
+          className="absolute bottom-2.5 right-2.5 z-10 inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white/95 hover:bg-white px-3 py-1.5 text-xs font-semibold text-[#06283B] shadow-sm transition-colors"
         >
           <span>{t("home.viewFullMap")}</span>
           <ArrowRight className="h-3.5 w-3.5 text-[#087F80]" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function DistrictMapPreview({ blocks }: DistrictMapPreviewProps) {
             {!isJsdom && (
               <Suspense
                 fallback={
-                  <div className="h-[460px] flex items-center justify-center text-sm text-[#64748B]">
+                  <div className="h-[55dvh] sm:h-[460px] flex items-center justify-center text-sm text-[#64748B]">
                     {t("common.loading")}
                   </div>
                 }
@@ -96,7 +96,7 @@ export function DistrictMapPreview({ blocks }: DistrictMapPreviewProps) {
                 <DistrictLeafletMap
                   blocks={blocks}
                   interactive
-                  heightClassName="h-[460px]"
+                  heightClassName="h-[55dvh] sm:h-[460px]"
                 />
               </Suspense>
             )}

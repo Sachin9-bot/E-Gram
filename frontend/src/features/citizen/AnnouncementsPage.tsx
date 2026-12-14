@@ -41,6 +41,10 @@ export function AnnouncementsPage() {
     () => searchParams.get("type") ?? "",
   );
   const [page, setPage] = useState(1);
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  const toggleExpanded = (id: string) =>
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
 
   const query = usePublicAnnouncements({
     includeDemo: demoMode,
@@ -79,14 +83,14 @@ export function AnnouncementsPage() {
         ]}
       />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-5 space-y-5">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 space-y-5">
         {demoMode && (
           <div
             role="status"
-            className="flex items-center gap-2.5 rounded-xl border border-[#CBD5E1] bg-[#EEF2FF]/80 px-4 py-3 text-xs sm:text-sm text-[#1E3A5F]"
+            className="flex items-start sm:items-center gap-2.5 rounded-xl border border-[#CBD5E1] bg-[#EEF2FF]/80 px-4 py-3 text-xs sm:text-sm text-[#1E3A5F]"
           >
             <Info
-              className="h-4 w-4 text-[#1E3A5F] shrink-0"
+              className="h-4 w-4 text-[#1E3A5F] shrink-0 mt-0.5 sm:mt-0"
               aria-hidden="true"
             />
             <span>{t("directory.demoNoticeWarning")}</span>
@@ -95,7 +99,7 @@ export function AnnouncementsPage() {
 
         {/* Type filter tabs + search input */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap">
             {tabs.map((tab) => {
               const isActive = announcementType === tab.value;
               return (
@@ -107,7 +111,7 @@ export function AnnouncementsPage() {
                     setPage(1);
                   }}
                   aria-pressed={isActive}
-                  className={`rounded-xl border px-3.5 py-2 text-xs sm:text-[13px] font-semibold transition-colors ${
+                  className={`min-h-[44px] sm:min-h-0 shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs sm:text-[13px] font-semibold transition-colors ${
                     isActive
                       ? "border-[#004D60] bg-[#004D60] text-white shadow-sm"
                       : "border-[#DCE5EC] bg-white text-[#102438] hover:bg-slate-50"
@@ -133,7 +137,7 @@ export function AnnouncementsPage() {
               }}
               placeholder={t("announcementsPage.searchPlaceholder")}
               aria-label={t("announcementsPage.searchPlaceholder")}
-              className="h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+              className="h-11 sm:h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-base sm:text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             />
           </div>
         </div>
@@ -220,13 +224,42 @@ export function AnnouncementsPage() {
                           </div>
                         </div>
 
-                        <h3 className="font-bold text-base sm:text-lg text-[#06283B] leading-snug">
+                        <h3 className="font-bold text-base sm:text-lg text-[#06283B] leading-snug break-words">
                           {title}
                         </h3>
 
-                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                          {summary || <NotAvailableText />}
-                        </p>
+                        {(() => {
+                          const isLong = Boolean(summary && summary.length > 180);
+                          const isExpanded = Boolean(expandedIds[item.id]);
+                          return (
+                            <div className="space-y-1">
+                              <p
+                                className={`text-xs sm:text-sm text-[#475569] leading-relaxed break-words ${
+                                  isLong && !isExpanded ? "line-clamp-3 sm:line-clamp-none" : ""
+                                }`}
+                              >
+                                {summary || <NotAvailableText />}
+                              </p>
+                              {isLong && (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleExpanded(item.id)}
+                                  className="sm:hidden inline-flex min-h-[36px] items-center text-xs font-semibold text-[#087F80] hover:underline"
+                                >
+                                  {isExpanded
+                                    ? t("mobileNav.showLess")
+                                    : t("mobileNav.showMore")}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
+
+                        {item.visibility === "DEMO" && (
+                          <div className="rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-[11px] font-medium text-indigo-900">
+                            {t("governance.demoLabel")}: {t("directory.demoNoticeWarning")}
+                          </div>
+                        )}
 
                         <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs text-[#64748B]">
                           <span className="inline-flex items-center gap-1.5">

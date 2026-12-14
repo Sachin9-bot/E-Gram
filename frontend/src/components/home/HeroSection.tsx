@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Compass, HardHat, MapPin } from "lucide-react";
 import heroLandscapeImg from "@/assets/krishnagiri-hero-landscape.jpg";
+import heroLandscapeWebp from "@/assets/krishnagiri-hero-landscape.webp";
 import { DemoBadge } from "@/components/common/DemoBadge";
 import { pickLocalized } from "@/lib/i18nHelpers";
 import { PanchayatSearch } from "./PanchayatSearch";
@@ -27,19 +28,25 @@ export function HeroSection({
   );
 
   return (
-    <section className="relative overflow-hidden bg-[#042334] min-h-[450px] lg:min-h-[490px]">
+    <section className="relative overflow-hidden bg-[#042334] min-h-[340px] sm:min-h-[430px] lg:min-h-[490px]">
       {/* Right-side landscape photo */}
       <div className="absolute inset-0 lg:left-[26%] xl:left-[28%] pointer-events-none">
-        <img
-          src={heroLandscapeImg}
-          alt="Illustrative rural landscape of granite hills, coconut palms, village homes, and green paddy fields"
-          className="h-full w-full object-cover object-[68%_center]"
-          loading="eager"
-          decoding="async"
-        />
+        <picture>
+          <source srcSet={heroLandscapeWebp} type="image/webp" />
+          <img
+            src={heroLandscapeImg}
+            alt="Illustrative rural landscape of granite hills, coconut palms, village homes, and green paddy fields"
+            className="h-full w-full object-cover object-[68%_center]"
+            loading="eager"
+            decoding="async"
+            {...({ fetchpriority: "high" } as Record<string, string>)}
+            width={1200}
+            height={675}
+          />
+        </picture>
         {/* Mobile/tablet readability overlay */}
         <div
-          className="absolute inset-0 lg:hidden bg-gradient-to-b from-[#042334]/92 via-[#053549]/85 to-[#042334]/95"
+          className="absolute inset-0 lg:hidden bg-gradient-to-b from-[#042334]/95 via-[#053549]/92 to-[#042334]/96"
           aria-hidden="true"
         />
       </div>
@@ -91,12 +98,12 @@ export function HeroSection({
       </svg>
 
       {/* Hero foreground content */}
-      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 pt-8 pb-20 sm:pt-11 sm:pb-24">
-        <div className="max-w-[540px] space-y-5">
+      <div className="relative z-10 max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 pb-16 sm:pt-11 sm:pb-24">
+        <div className="max-w-[540px] space-y-3.5 sm:space-y-5">
           {/* Location badge */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#094757]/85 border border-[#2D8B94]/45 px-3.5 py-1 text-xs font-medium text-[#D6F5F3] backdrop-blur-sm">
-              <MapPin className="h-3.5 w-3.5 text-[#4ADE80]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#094757]/85 border border-[#2D8B94]/45 px-3 py-1 text-[11px] sm:text-xs font-medium text-[#D6F5F3] backdrop-blur-sm">
+              <MapPin className="h-3.5 w-3.5 text-[#4ADE80] shrink-0" aria-hidden="true" />
               <span>
                 {i18n.language === "ta"
                   ? t("pages.homeLocationBadge")
@@ -108,13 +115,13 @@ export function HeroSection({
           </div>
 
           {/* Main headline */}
-          <h1 className="text-[32px] sm:text-[42px] lg:text-[44px] font-extrabold tracking-tight leading-[1.12]">
+          <h1 className="text-[26px] sm:text-[42px] lg:text-[44px] font-extrabold tracking-tight leading-[1.15]">
             <span className="block text-white">{t("pages.homeHeadlineLine1")}</span>
             <span className="block text-[#FFE083] mt-0.5">{t("pages.homeHeadlineLine2")}</span>
           </h1>
 
           {/* Supporting copy */}
-          <p className="text-sm sm:text-[15px] text-slate-200/95 leading-relaxed max-w-[480px]">
+          <p className="text-[13px] sm:text-[15px] text-slate-200/95 leading-relaxed max-w-[480px]">
             {t("pages.homeSubtitle")}
           </p>
 
@@ -124,21 +131,21 @@ export function HeroSection({
           </div>
 
           {/* Primary & secondary CTAs */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
             <Link
               to="/panchayats"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#FFE083] hover:bg-[#F5D061] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#06283B] shadow-sm transition-colors"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#FFE083] hover:bg-[#F5D061] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#06283B] shadow-sm transition-colors"
             >
-              <Compass className="h-4 w-4 text-[#06283B]" aria-hidden="true" />
+              <Compass className="h-4 w-4 text-[#06283B] shrink-0" aria-hidden="true" />
               <span>{t("pages.explorePanchayats")}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
 
             <Link
               to="/works"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-[#052E40]/65 hover:bg-[#083F56]/85 px-4 py-2.5 text-xs sm:text-sm font-medium text-white backdrop-blur-sm transition-colors"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-white/40 bg-[#052E40]/65 hover:bg-[#083F56]/85 px-4 py-2.5 text-xs sm:text-sm font-medium text-white backdrop-blur-sm transition-colors"
             >
-              <HardHat className="h-4 w-4 text-[#9BE3DF]" aria-hidden="true" />
+              <HardHat className="h-4 w-4 text-[#9BE3DF] shrink-0" aria-hidden="true" />
               <span>{t("pages.viewDevelopmentWorks")}</span>
             </Link>
           </div>

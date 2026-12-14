@@ -69,16 +69,16 @@ export function RecordWorkflowControls({
         </Alert>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
         {submittable ? (
-          <div className="flex flex-wrap items-center gap-2 flex-1">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 flex-1">
             <select
               aria-label="Proposed visibility"
               value={proposedVisibility}
               onChange={(e) =>
                 setProposedVisibility(e.target.value as VisibilityLevel)
               }
-              className="h-9 rounded-lg border border-[#CBD8E4] bg-[#FAFBFD] px-2.5 text-xs font-medium text-[#102438] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+              className="h-11 sm:h-9 w-full sm:w-auto rounded-lg border border-[#CBD8E4] bg-[#FAFBFD] px-3 sm:px-2.5 text-base sm:text-xs font-medium text-[#102438] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             >
               <option value="DEMO">Propose DEMO</option>
               <option value="PUBLIC">Propose PUBLIC</option>
@@ -89,13 +89,13 @@ export function RecordWorkflowControls({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Submission notes (optional)"
-              className="h-9 flex-1 min-w-[180px] max-w-xs rounded-lg border border-[#CBD8E4] bg-[#FAFBFD] px-3 text-xs text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+              className="h-11 sm:h-9 w-full sm:flex-1 sm:min-w-[180px] sm:max-w-xs rounded-lg border border-[#CBD8E4] bg-[#FAFBFD] px-3 text-base sm:text-xs text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             />
             <button
               type="button"
               disabled={submitMutation.isPending}
               onClick={handleSubmit}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#087F80] hover:bg-[#004D60] px-3.5 text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
+              className="inline-flex min-h-[44px] sm:min-h-0 sm:h-9 w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#087F80] hover:bg-[#004D60] px-3.5 text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
@@ -115,7 +115,7 @@ export function RecordWorkflowControls({
         <button
           type="button"
           onClick={() => setShowVersions((prev) => !prev)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white hover:bg-slate-50 px-3 text-xs font-semibold text-[#102438] transition-colors"
+          className="inline-flex min-h-[44px] sm:min-h-0 sm:h-9 w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white hover:bg-slate-50 px-3 text-xs font-semibold text-[#102438] transition-colors"
         >
           <History className="h-3.5 w-3.5 text-[#087F80]" aria-hidden="true" />
           <span>{showVersions ? "Hide Versions" : "Version History"}</span>

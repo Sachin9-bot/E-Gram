@@ -8,7 +8,7 @@ export function PublicFooter() {
 
   return (
     <footer className="bg-[#06283B] text-slate-300 border-t border-[#0F3B54] mt-auto">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-10 grid gap-8 md:grid-cols-4 text-xs">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-8 sm:py-10 grid gap-6 sm:gap-8 md:grid-cols-4 text-xs">
         <div className="md:col-span-2 space-y-3">
           <div className="flex items-center gap-2.5">
             <div className="rounded-full bg-white p-0.5 shadow-sm shrink-0">

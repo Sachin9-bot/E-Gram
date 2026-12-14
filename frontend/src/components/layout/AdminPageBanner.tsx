@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import heroLandscapeImg from "@/assets/krishnagiri-hero-landscape.jpg";
+import heroLandscapeWebp from "@/assets/krishnagiri-hero-landscape.webp";
 
 interface AdminPageBannerProps {
   title: string;
@@ -19,17 +20,20 @@ export function AdminPageBanner({
         aria-hidden="true"
         className="pointer-events-none select-none hidden md:block absolute inset-y-0 right-0 w-[44%] lg:w-[40%]"
       >
-        <img
-          src={heroLandscapeImg}
-          alt=""
-          className="h-full w-full object-cover object-[70%_58%] opacity-90"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to left, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.45) 72%, transparent 100%)",
-            maskImage:
-              "linear-gradient(to left, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.45) 72%, transparent 100%)",
-          }}
-        />
+        <picture>
+          <source srcSet={heroLandscapeWebp} type="image/webp" />
+          <img
+            src={heroLandscapeImg}
+            alt=""
+            className="h-full w-full object-cover object-[70%_58%] opacity-90"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(to left, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.45) 72%, transparent 100%)",
+              maskImage:
+                "linear-gradient(to left, rgba(0,0,0,0.95) 35%, rgba(0,0,0,0.45) 72%, transparent 100%)",
+            }}
+          />
+        </picture>
         <svg
           viewBox="0 0 600 40"
           preserveAspectRatio="none"

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0F2942" />
+    <title>Offline — E Gram Krishnagiri</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #f8fafc;
+        color: #102438;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: #ffffff;
+        border: 1px solid #dce5ec;
+        border-radius: 1rem;
+        padding: 1.75rem;
+        box-shadow: 0 12px 32px -8px rgba(6, 40, 59, 0.12);
+        text-align: center;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+        margin: 0 auto 1rem;
+        display: block;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        background: #fef3c7;
+        border: 1px solid #fcd34d;
+        color: #92400e;
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 0 0 0.5rem;
+        color: #06283b;
+      }
+      p {
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: #475569;
+        margin: 0 0 1rem;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        margin-top: 1.25rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        padding: 0.625rem 1rem;
+      }
+      .btn-primary {
+        background: #004d60;
+        color: #ffffff;
+      }
+      .btn-outline {
+        background: #ffffff;
+        color: #06283b;
+        border: 1px solid #dce5ec;
+      }
+      .note {
+        margin-top: 1rem;
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/icons/icon-192x192.png" alt="E Gram logo" class="logo" />
+      <span class="badge">Offline Mode · இணைய இணைப்பு இல்லை</span>
+      <h1>E Gram — Krishnagiri Digital Panchayat</h1>
+      <p>
+        You are currently offline. Cached public pages remain available when previously visited,
+        while live data updates and administrative actions require an active internet connection.
+      </p>
+      <p lang="ta">
+        தற்போது இணைய இணைப்பு இல்லை. முன்பு பார்த்த பொதுத் தகவல்கள் மட்டுமே கிடைக்கும்;
+        புதிய தகவல்கள் மற்றும் நிர்வாக செயல்பாடுகளுக்கு இணையம் தேவை.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">
+          Retry Connection / மீண்டும் முயற்சி
+        </button>
+        <a href="/" class="btn btn-outline">
+          Open Cached Home / முகப்பு
+        </a>
+      </div>
+      <p class="note">
+        Independent prototype — Demonstration platform only. Not an official government portal.
+      </p>
+    </main>
+  </body>
+</html>

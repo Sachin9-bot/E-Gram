@@ -1,5 +1,11 @@
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
+  ArrowRight,
+  BarChart3,
   CheckCircle2,
+  ClipboardCheck,
+  FileSpreadsheet,
   FileText,
   Info,
   Layers,
@@ -10,15 +16,58 @@ import {
 import { useAdminPanchayats } from "@/api/admin";
 import { useCurrentUser } from "@/api/auth";
 import { useReviewQueue } from "@/api/governance";
+import type { RoleCode } from "@/api/types";
 import { NotAvailableText } from "@/components/common/NotAvailableText";
 import { AdminPageBanner } from "@/components/layout/AdminPageBanner";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export function AdminWorkspacePage({ sectionTitle }: { sectionTitle?: string }) {
+  const { t } = useTranslation();
   const { data: user } = useCurrentUser();
+  const userRoles = user?.roles ?? [];
   const canApprove =
     user?.jurisdictions.some((j) => j.can_approve_records) ?? false;
+
+  const allShortcuts: Array<{
+    to: string;
+    title: string;
+    description: string;
+    icon: typeof FileSpreadsheet;
+    allowedRoles: RoleCode[];
+  }> = [
+    {
+      to: "/admin/panchayat",
+      title: t("adminNav.panchayat"),
+      description: t("adminPortal.panchayatSubtitle"),
+      icon: FileSpreadsheet,
+      allowedRoles: ["PANCHAYAT_OPERATOR", "BLOCK_REVIEWER", "DISTRICT_REVIEWER"],
+    },
+    {
+      to: "/admin/block",
+      title: t("adminNav.block"),
+      description: t("adminPortal.blockSubtitle"),
+      icon: ClipboardCheck,
+      allowedRoles: ["BLOCK_REVIEWER", "DISTRICT_REVIEWER"],
+    },
+    {
+      to: "/admin/district",
+      title: t("adminNav.district"),
+      description: t("adminPortal.districtSubtitle"),
+      icon: BarChart3,
+      allowedRoles: ["DISTRICT_REVIEWER"],
+    },
+    {
+      to: "/admin/super",
+      title: t("adminNav.super"),
+      description: t("adminPortal.superSubtitle"),
+      icon: ShieldCheck,
+      allowedRoles: ["PLATFORM_ADMIN"],
+    },
+  ];
+  const moduleShortcuts = allShortcuts.filter((m) =>
+    m.allowedRoles.some((r) => userRoles.includes(r)),
+  );
 
   const panchayatsQuery = useAdminPanchayats();
   const pendingReviewsQuery = useReviewQueue("pending", {
@@ -176,25 +225,25 @@ export function AdminWorkspacePage({ sectionTitle }: { sectionTitle?: string }) 
       {/* 4 Summary Cards backed by real API data */}
       <section
         aria-label="Jurisdiction record summary"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+        className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"
       >
         {summaryCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className={`rounded-2xl border p-4 shadow-soft flex items-center gap-3.5 ${card.cardClassName}`}
+              className={`rounded-2xl border p-3.5 sm:p-4 shadow-soft flex items-center gap-3 sm:gap-3.5 ${card.cardClassName}`}
             >
               <div
-                className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${card.iconBoxClassName}`}
+                className={`h-10 w-10 sm:h-11 sm:w-11 rounded-xl flex items-center justify-center shrink-0 ${card.iconBoxClassName}`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-medium text-[#475569]">
+                <div className="text-[11px] sm:text-xs font-medium text-[#475569] leading-snug">
                   {card.label}
                 </div>
-                <div className="text-2xl font-extrabold text-[#06283B] leading-tight mt-0.5">
+                <div className="text-xl sm:text-2xl font-extrabold text-[#06283B] leading-tight mt-0.5">
                   {card.value}
                 </div>
               </div>
@@ -202,6 +251,45 @@ export function AdminWorkspacePage({ sectionTitle }: { sectionTitle?: string }) 
           );
         })}
       </section>
+
+      {/* Authorized Module Shortcuts */}
+      {moduleShortcuts.length > 0 && (
+        <section className="rounded-2xl border border-[#DCE5EC] bg-white p-4 sm:p-5 shadow-soft space-y-3.5">
+          <h2 className="text-base sm:text-lg font-bold text-[#06283B]">
+            Authorized Administration Modules
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {moduleShortcuts.map((mod) => {
+              const Icon = mod.icon;
+              return (
+                <Link
+                  key={mod.to}
+                  to={mod.to}
+                  className="group flex items-start justify-between gap-3 rounded-xl border border-[#DCE5EC] bg-[#FAFBFD] p-4 min-h-[64px] hover:border-[#087F80] hover:bg-white transition-all"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="h-10 w-10 rounded-xl bg-[#E7F6F5] border border-[#BEE5E2] text-[#087F80] flex items-center justify-center shrink-0">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-[#06283B] group-hover:text-[#087F80]">
+                        {mod.title}
+                      </div>
+                      <p className="text-xs text-[#64748B] mt-0.5 line-clamp-2">
+                        {mod.description}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight
+                    className="h-4 w-4 text-[#64748B] group-hover:text-[#087F80] shrink-0 mt-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

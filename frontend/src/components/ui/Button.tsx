@@ -15,9 +15,9 @@ const buttonVariants = cva(
         danger: "bg-red-700 text-white hover:bg-red-800",
       },
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-10 px-4 py-2",
-        lg: "h-11 px-6 text-base",
+        sm: "min-h-[44px] sm:min-h-0 sm:h-8 px-3.5 sm:px-3 text-xs",
+        md: "min-h-[44px] sm:min-h-0 h-11 sm:h-10 px-4 py-2",
+        lg: "min-h-[44px] h-11 px-6 text-base",
       },
     },
     defaultVariants: {

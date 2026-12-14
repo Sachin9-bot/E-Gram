@@ -4,7 +4,26 @@
     "frontend": {
       "root": "frontend",
       "rewrites": [
-        { "source": "/(.*)", "destination": "/index.html" }
+        {
+          "source": "/((?!sw\\.js|workbox-.*\\.js|registerSW\\.js|manifest\\.webmanifest|offline\\.html|icons/|assets/|favicon\\.|apple-touch-icon\\.png).*)",
+          "destination": "/index.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "/sw.js",
+          "headers": [
+            { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+            { "key": "Service-Worker-Allowed", "value": "/" }
+          ]
+        },
+        {
+          "source": "/manifest.webmanifest",
+          "headers": [
+            { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+            { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+          ]
+        }
       ]
     },
     "backend": {

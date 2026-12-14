@@ -60,6 +60,13 @@ export async function apiFetch<T>(
 
   const isMutating = !["GET", "HEAD", "OPTIONS"].includes(method);
   if (isMutating) {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      throw new ApiError(
+        0,
+        "offline",
+        "You are offline. Administrative and state-changing actions require an active internet connection.",
+      );
+    }
     const csrf = await ensureCsrfToken();
     if (csrf) {
       headers.set("X-CSRFToken", csrf);
@@ -91,6 +98,21 @@ export async function apiFetch<T>(
       errBody?.error?.message ?? `Request failed with status ${response.status}`,
       errBody?.error?.details ?? null,
     );
+  }
+
+  if (
+    method === "GET" &&
+    path.startsWith("/public/") &&
+    typeof window !== "undefined" &&
+    (typeof navigator === "undefined" || navigator.onLine)
+  ) {
+    try {
+      const now = new Date().toISOString();
+      window.localStorage.setItem("egram_last_sync_at", now);
+      window.dispatchEvent(new CustomEvent("egram:public-sync", { detail: now }));
+    } catch {
+      // Ignore storage errors.
+    }
   }
 
   return data as T;

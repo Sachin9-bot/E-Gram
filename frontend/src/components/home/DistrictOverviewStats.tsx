@@ -114,10 +114,10 @@ export function DistrictOverviewStats({
   return (
     <section
       aria-label={t("home.districtOverview")}
-      className="max-w-[1360px] mx-auto px-4 sm:px-6 -mt-11 sm:-mt-12 relative z-20"
+      className="max-w-[1360px] mx-auto px-3 sm:px-6 -mt-9 sm:-mt-12 relative z-20"
     >
-      <div className="rounded-2xl bg-[#F4F9FC]/95 backdrop-blur-md border border-[#DCE5EC] shadow-floating px-4 py-4 sm:px-6 sm:py-4">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:flex lg:items-center lg:justify-between gap-4 lg:gap-0 lg:divide-x lg:divide-[#DCE5EC]">
+      <div className="rounded-2xl bg-[#F4F9FC]/95 backdrop-blur-md border border-[#DCE5EC] shadow-floating px-3.5 py-3.5 sm:px-6 sm:py-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:flex lg:items-center lg:justify-between gap-3 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-[#DCE5EC]">
           {/* District title cell */}
           <div className="col-span-2 md:col-span-1 flex items-center gap-3 lg:pr-5">
             <svg

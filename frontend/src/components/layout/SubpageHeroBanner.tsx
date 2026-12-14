@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Home, type LucideIcon } from "lucide-react";
 import heroLandscapeImg from "@/assets/krishnagiri-hero-landscape.jpg";
+import heroLandscapeWebp from "@/assets/krishnagiri-hero-landscape.webp";
 
 export interface BreadcrumbCrumb {
   label: string;
@@ -27,19 +28,22 @@ export function SubpageHeroBanner({
     <section
       className={`relative overflow-hidden bg-[#042334] ${
         compact
-          ? "min-h-[155px] sm:min-h-[170px]"
-          : "min-h-[185px] sm:min-h-[210px]"
+          ? "min-h-[128px] sm:min-h-[170px]"
+          : "min-h-[148px] sm:min-h-[210px]"
       }`}
     >
       {/* Right-side landscape photo */}
       <div className="absolute inset-0 lg:left-[32%] right-0 pointer-events-none">
-        <img
-          src={heroLandscapeImg}
-          alt="Illustrative rural landscape of granite hills and green agricultural fields"
-          className="h-full w-full object-cover object-[70%_42%]"
-          loading="eager"
-          decoding="async"
-        />
+        <picture>
+          <source srcSet={heroLandscapeWebp} type="image/webp" />
+          <img
+            src={heroLandscapeImg}
+            alt="Illustrative rural landscape of granite hills and green agricultural fields"
+            className="h-full w-full object-cover object-[70%_42%]"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
         <div
           className="absolute inset-0 lg:hidden bg-gradient-to-b from-[#042334]/92 via-[#053549]/85 to-[#042334]/95"
           aria-hidden="true"
@@ -103,8 +107,8 @@ export function SubpageHeroBanner({
 
       {/* Banner content */}
       <div
-        className={`relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 ${
-          compact ? "pt-5 pb-7 sm:pt-6 sm:pb-8" : "pt-5 pb-16 sm:pt-6 sm:pb-[72px]"
+        className={`relative z-10 max-w-[1360px] mx-auto px-3 sm:px-6 ${
+          compact ? "pt-4 pb-6 sm:pt-6 sm:pb-8" : "pt-4 pb-12 sm:pt-6 sm:pb-[72px]"
         }`}
       >
         <nav aria-label="Breadcrumb" className="mb-2.5">

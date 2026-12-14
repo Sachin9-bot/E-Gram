@@ -20,6 +20,7 @@ import {
 import { useCurrentUser, useLogin } from "@/api/auth";
 import { ApiError } from "@/api/client";
 import heroLandscapeImg from "@/assets/krishnagiri-hero-landscape.jpg";
+import heroLandscapeWebp from "@/assets/krishnagiri-hero-landscape.webp";
 import { PrototypeBanner } from "@/components/common/PrototypeBanner";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { Alert } from "@/components/ui/Alert";
@@ -100,26 +101,29 @@ export function LoginPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F4F9FD] via-[#EBF4FA] to-[#E2EFF8]">
+    <div className="min-h-dvh-safe flex flex-col bg-gradient-to-br from-[#F4F9FD] via-[#EBF4FA] to-[#E2EFF8]">
       <PrototypeBanner demoMode={showDemoAccounts} />
 
       <main className="relative flex-1 overflow-hidden flex items-center">
         {/* Bottom illustrative landscape + sweeping teal/emerald ribbon */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-x-0 bottom-0 h-[300px] sm:h-[340px]"
+          className="pointer-events-none select-none absolute inset-x-0 bottom-0 h-[240px] sm:h-[340px]"
         >
-          <img
-            src={heroLandscapeImg}
-            alt=""
-            className="h-full w-full lg:w-[66%] object-cover object-bottom opacity-85"
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(to top, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.5) 62%, transparent 100%)",
-              maskImage:
-                "linear-gradient(to top, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.5) 62%, transparent 100%)",
-            }}
-          />
+          <picture>
+            <source srcSet={heroLandscapeWebp} type="image/webp" />
+            <img
+              src={heroLandscapeImg}
+              alt=""
+              className="h-full w-full lg:w-[66%] object-cover object-bottom opacity-85"
+              style={{
+                WebkitMaskImage:
+                  "linear-gradient(to top, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.5) 62%, transparent 100%)",
+                maskImage:
+                  "linear-gradient(to top, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.5) 62%, transparent 100%)",
+              }}
+            />
+          </picture>
           <div
             className="hidden lg:block absolute inset-y-0 left-[46%] right-0 bg-gradient-to-r from-transparent via-[#E5F0F9]/85 to-[#E2EFF8]"
           />
@@ -154,11 +158,11 @@ export function LoginPage() {
           </svg>
         </div>
 
-        {/* Centered 2-column content */}
-        <div className="relative z-10 max-w-[1220px] w-full mx-auto px-4 sm:px-6 py-8 lg:py-12 grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Centered 2-column content (login card first on mobile, side-by-side on desktop) */}
+        <div className="relative z-10 max-w-[1220px] w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 lg:py-12 grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
           {/* Left branding & feature pillars */}
-          <div className="lg:col-span-6 space-y-5 pt-2 lg:pt-6">
-            <div className="flex items-center gap-3.5">
+          <div className="order-2 lg:order-1 lg:col-span-6 space-y-5 pt-2 lg:pt-6">
+            <div className="hidden lg:flex items-center gap-3.5">
               <BrandMark className="h-14 w-14" />
               <div>
                 <div className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#06283B] leading-tight">
@@ -171,7 +175,7 @@ export function LoginPage() {
             </div>
 
             <div className="space-y-3 pt-1">
-              <h2 className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[#06283B] leading-[1.18]">
+              <h2 className="text-2xl sm:text-[34px] font-extrabold tracking-tight text-[#06283B] leading-[1.18]">
                 <span className="block">{t("auth.platformHeadlineLine1")}</span>
                 <span className="block">{t("auth.platformHeadlineLine2")}</span>
               </h2>
@@ -181,7 +185,7 @@ export function LoginPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 pt-2 max-w-lg rounded-2xl bg-white/55 lg:bg-transparent backdrop-blur-[2px] lg:backdrop-blur-none p-4 lg:p-0 border border-white/60 lg:border-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-5 pt-2 max-w-lg rounded-2xl bg-white/70 lg:bg-transparent backdrop-blur-[2px] lg:backdrop-blur-none p-4 lg:p-0 border border-white/70 lg:border-0">
               {features.map((feat) => {
                 const Icon = feat.icon;
                 return (
@@ -204,11 +208,24 @@ export function LoginPage() {
           </div>
 
           {/* Right sign-in card & demo accounts */}
-          <div className="lg:col-span-6 flex flex-col items-center lg:items-end">
+          <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center lg:items-end">
             <div className="w-full max-w-[460px] space-y-4">
-              <section className="rounded-2xl border border-[#DCE5EC] bg-white/95 backdrop-blur-sm p-6 sm:p-7 shadow-[0_14px_38px_-10px_rgba(6,40,59,0.14)]">
-                <div className="flex items-start gap-3.5 mb-5">
-                  <div className="h-12 w-12 rounded-xl bg-[#E6F7F2] border border-[#C0E8DB] text-[#087F80] flex items-center justify-center shrink-0">
+              {/* Compact mobile brand header */}
+              <div className="flex lg:hidden items-center justify-center gap-3 pb-1">
+                <BrandMark className="h-11 w-11" />
+                <div>
+                  <div className="text-lg font-extrabold tracking-tight text-[#06283B] leading-tight">
+                    {t("brand.name")}
+                  </div>
+                  <p className="text-xs font-medium text-[#64748B]">
+                    {t("brand.subtitle")}
+                  </p>
+                </div>
+              </div>
+
+              <section className="rounded-2xl border border-[#DCE5EC] bg-white/95 backdrop-blur-sm p-5 sm:p-7 shadow-[0_14px_38px_-10px_rgba(6,40,59,0.14)]">
+                <div className="flex items-start gap-3 sm:gap-3.5 mb-5">
+                  <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-[#E6F7F2] border border-[#C0E8DB] text-[#087F80] flex items-center justify-center shrink-0">
                     <Lock className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -245,12 +262,15 @@ export function LoginPage() {
                       <input
                         id="username"
                         autoComplete="username"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
                         {...register("username")}
-                        className="h-11 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] pl-10 pr-4 text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+                        className="h-11 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] pl-10 pr-4 text-base sm:text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
                       />
                     </div>
                     {errors.username && (
-                      <p className="mt-1 text-xs text-red-700">
+                      <p className="mt-1 text-xs text-red-700" role="alert">
                         {errors.username.message}
                       </p>
                     )}
@@ -273,14 +293,14 @@ export function LoginPage() {
                         type={showPassword ? "text" : "password"}
                         autoComplete="current-password"
                         {...register("password")}
-                        className="h-11 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] pl-10 pr-11 text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+                        className="h-11 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] pl-10 pr-12 text-base sm:text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
                         aria-label={t("auth.togglePassword")}
                         aria-pressed={showPassword}
-                        className="absolute right-2.5 rounded-md p-1.5 text-[#64748B] hover:bg-slate-100 hover:text-[#06283B] transition-colors"
+                        className="absolute right-1 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#64748B] hover:bg-slate-100 hover:text-[#06283B] transition-colors"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -290,7 +310,7 @@ export function LoginPage() {
                       </button>
                     </div>
                     {errors.password && (
-                      <p className="mt-1 text-xs text-red-700">
+                      <p className="mt-1 text-xs text-red-700" role="alert">
                         {errors.password.message}
                       </p>
                     )}
@@ -299,7 +319,7 @@ export function LoginPage() {
                   <button
                     type="submit"
                     disabled={loginMutation.isPending}
-                    className="h-11 w-full rounded-xl bg-[#004D60] hover:bg-[#087F80] text-sm font-semibold text-white inline-flex items-center justify-center gap-2 shadow-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
+                    className="min-h-[44px] h-11 w-full rounded-xl bg-[#004D60] hover:bg-[#087F80] text-sm font-semibold text-white inline-flex items-center justify-center gap-2 shadow-sm transition-colors disabled:pointer-events-none disabled:opacity-50"
                   >
                     <LogIn className="h-4 w-4" aria-hidden="true" />
                     <span>
@@ -319,7 +339,7 @@ export function LoginPage() {
 
                 <Link
                   to="/"
-                  className="h-11 w-full rounded-xl border border-[#DCE5EC] bg-white hover:bg-slate-50 text-sm font-semibold text-[#06283B] inline-flex items-center justify-center gap-2 transition-colors"
+                  className="min-h-[44px] h-11 w-full rounded-xl border border-[#DCE5EC] bg-white hover:bg-slate-50 text-sm font-semibold text-[#06283B] inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <Users className="h-4 w-4 text-[#087F80]" aria-hidden="true" />
                   <span>{t("nav.citizenPortal")}</span>

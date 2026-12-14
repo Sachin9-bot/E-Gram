@@ -17,6 +17,10 @@ import { usePublicFacilities, usePublicWorks } from "@/api/civic";
 import { usePublicBlocks, usePublicMeta, type PublicBlockItem } from "@/api/directory";
 import { useDemoMode } from "@/app/demoMode";
 import { DemoBadge } from "@/components/common/DemoBadge";
+import {
+  MobileFilterDrawer,
+  type ActiveFilterChip,
+} from "@/components/common/MobileFilterDrawer";
 import { NotAvailableText } from "@/components/common/NotAvailableText";
 import { SourceCitation } from "@/components/common/SourceCitation";
 import { EmptyState, ErrorState } from "@/components/common/StateView";
@@ -53,6 +57,33 @@ export function BlocksPage() {
     useState<VerificationFilter>("all");
   const [sortBy, setSortBy] = useState<SortOption>("name_asc");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeChips: ActiveFilterChip[] = [];
+  if (verificationFilter !== "all") {
+    activeChips.push({
+      key: "verification",
+      label:
+        verificationFilter === "verified"
+          ? t("blocksPage.verificationVerified")
+          : verificationFilter === "counts_verified"
+            ? t("blocksPage.verificationCountsVerified")
+            : t("blocksPage.verificationDemo"),
+      onRemove: () => setVerificationFilter("all"),
+    });
+  }
+  if (sortBy !== "name_asc") {
+    activeChips.push({
+      key: "sort",
+      label:
+        sortBy === "name_desc"
+          ? t("blocksPage.sortNameDesc")
+          : sortBy === "panchayats_desc"
+            ? t("blocksPage.sortCountDesc")
+            : t("blocksPage.sortCountAsc"),
+      onRemove: () => setSortBy("name_asc"),
+    });
+  }
 
   const metaQuery = usePublicMeta();
   const blocksQuery = usePublicBlocks({ includeDemo: demoMode, search });
@@ -143,7 +174,7 @@ export function BlocksPage() {
         demoMode={demoMode}
       />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 space-y-5">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 sm:pt-6 space-y-5">
         {/* Search, filter, sort, and view mode toolbar */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative w-full lg:max-w-[420px]">
@@ -157,13 +188,84 @@ export function BlocksPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("directory.searchBlocksPlaceholder")}
               aria-label={t("directory.searchBlocksPlaceholder")}
-              className="h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+              className="h-11 sm:h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-base sm:text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Verification filter */}
-            <div className="w-full sm:w-auto min-w-[190px]">
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+            <MobileFilterDrawer
+              open={filtersOpen}
+              onOpenChange={setFiltersOpen}
+              activeCount={activeChips.length}
+              chips={activeChips}
+              onClearAll={() => {
+                setVerificationFilter("all");
+                setSortBy("name_asc");
+              }}
+            >
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("blocksPage.verificationAll")}
+                </label>
+                <Select
+                  value={verificationFilter}
+                  onValueChange={(value) =>
+                    setVerificationFilter(value as VerificationFilter)
+                  }
+                >
+                  <SelectTrigger aria-label="Filter by verification status">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      {t("blocksPage.verificationAll")}
+                    </SelectItem>
+                    <SelectItem value="verified">
+                      {t("blocksPage.verificationVerified")}
+                    </SelectItem>
+                    <SelectItem value="counts_verified">
+                      {t("blocksPage.verificationCountsVerified")}
+                    </SelectItem>
+                    {demoMode && (
+                      <SelectItem value="demo">
+                        {t("blocksPage.verificationDemo")}
+                      </SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("blocksPage.sortNameAsc")}
+                </label>
+                <Select
+                  value={sortBy}
+                  onValueChange={(value) => setSortBy(value as SortOption)}
+                >
+                  <SelectTrigger aria-label="Sort development blocks">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="name_asc">
+                      {t("blocksPage.sortNameAsc")}
+                    </SelectItem>
+                    <SelectItem value="name_desc">
+                      {t("blocksPage.sortNameDesc")}
+                    </SelectItem>
+                    <SelectItem value="panchayats_desc">
+                      {t("blocksPage.sortCountDesc")}
+                    </SelectItem>
+                    <SelectItem value="panchayats_asc">
+                      {t("blocksPage.sortCountAsc")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </MobileFilterDrawer>
+
+            {/* Verification filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[190px]">
               <Select
                 value={verificationFilter}
                 onValueChange={(value) =>
@@ -201,8 +303,8 @@ export function BlocksPage() {
               </Select>
             </div>
 
-            {/* Sort selector */}
-            <div className="w-full sm:w-auto min-w-[215px]">
+            {/* Sort selector (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[215px]">
               <Select
                 value={sortBy}
                 onValueChange={(value) => setSortBy(value as SortOption)}
@@ -246,7 +348,7 @@ export function BlocksPage() {
                 type="button"
                 onClick={() => setViewMode("grid")}
                 aria-pressed={viewMode === "grid"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "grid"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -259,7 +361,7 @@ export function BlocksPage() {
                 type="button"
                 onClick={() => setViewMode("list")}
                 aria-pressed={viewMode === "list"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "list"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -272,7 +374,7 @@ export function BlocksPage() {
                 type="button"
                 onClick={() => setViewMode("map")}
                 aria-pressed={viewMode === "map"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "map"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -385,7 +487,7 @@ export function BlocksPage() {
 
                   <Link
                     to={`/panchayats?block=${encodeURIComponent(block.lgd_code)}`}
-                    className="mt-3.5 flex items-center justify-center gap-1.5 rounded-xl border border-[#C2EAE6] bg-[#E7F6F5] py-2 px-3 text-xs font-semibold text-[#004D60] hover:bg-[#087F80] hover:border-[#087F80] hover:text-white transition-colors"
+                    className="mt-3.5 flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-xl border border-[#C2EAE6] bg-[#E7F6F5] py-2 px-3 text-xs font-semibold text-[#004D60] hover:bg-[#087F80] hover:border-[#087F80] hover:text-white transition-colors"
                   >
                     <span>{t("directory.viewPanchayats")}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

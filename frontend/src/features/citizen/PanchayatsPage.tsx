@@ -22,6 +22,10 @@ import {
 } from "@/api/directory";
 import { useDemoMode } from "@/app/demoMode";
 import { DemoBadge } from "@/components/common/DemoBadge";
+import {
+  MobileFilterDrawer,
+  type ActiveFilterChip,
+} from "@/components/common/MobileFilterDrawer";
 import { PaginationBar } from "@/components/common/PaginationBar";
 import { SourceCitation } from "@/components/common/SourceCitation";
 import { EmptyState, ErrorState } from "@/components/common/StateView";
@@ -66,6 +70,7 @@ export function PanchayatsPage() {
     useState<VerificationFilter>("all");
   const [sortBy, setSortBy] = useState<SortOption>("name_asc");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const metaQuery = usePublicMeta();
   const blocksQuery = usePublicBlocks({ includeDemo: demoMode });
@@ -142,6 +147,44 @@ export function PanchayatsPage() {
     typeof navigator !== "undefined" &&
     navigator.userAgent.toLowerCase().includes("jsdom");
 
+  const activeChips: ActiveFilterChip[] = [];
+  if (selectedBlock) {
+    const matched = blocksQuery.data?.results.find(
+      (b) => b.lgd_code === selectedBlock,
+    );
+    activeChips.push({
+      key: "block",
+      label: matched
+        ? pickLocalized(matched.name_en, matched.name_ta, i18n.language)
+        : selectedBlock,
+      onRemove: () => updateFilter("", 1),
+    });
+  }
+  if (verificationFilter !== "all") {
+    activeChips.push({
+      key: "verification",
+      label:
+        verificationFilter === "verified"
+          ? t("panchayatsPage.verificationVerified")
+          : verificationFilter === "fresh"
+            ? t("panchayatsPage.verificationFresh")
+            : t("panchayatsPage.verificationDemo"),
+      onRemove: () => setVerificationFilter("all"),
+    });
+  }
+  if (sortBy !== "name_asc") {
+    activeChips.push({
+      key: "sort",
+      label:
+        sortBy === "name_desc"
+          ? t("panchayatsPage.sortNameDesc")
+          : sortBy === "block_asc"
+            ? t("panchayatsPage.sortBlockAsc")
+            : t("panchayatsPage.sortUpdatedDesc"),
+      onRemove: () => setSortBy("name_asc"),
+    });
+  }
+
   const renderStatusBadges = (vp: PublicPanchayatItem) => (
     <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
       {vp.visibility === "DEMO" && <DemoBadge />}
@@ -193,7 +236,7 @@ export function PanchayatsPage() {
         demoMode={demoMode}
       />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 space-y-5">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 sm:pt-6 space-y-5">
         {/* Search, block filter, verification filter, sort, and view mode toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="relative w-full xl:max-w-[360px]">
@@ -210,13 +253,110 @@ export function PanchayatsPage() {
               }}
               placeholder={t("directory.searchPlaceholder")}
               aria-label={t("directory.searchPlaceholder")}
-              className="h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+              className="h-11 sm:h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-base sm:text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Block filter */}
-            <div className="w-full sm:w-auto min-w-[205px]">
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+            <MobileFilterDrawer
+              open={filtersOpen}
+              onOpenChange={setFiltersOpen}
+              activeCount={activeChips.length}
+              chips={activeChips}
+              onClearAll={() => {
+                updateFilter("", 1);
+                setVerificationFilter("all");
+                setSortBy("name_asc");
+              }}
+            >
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("common.allBlocks")}
+                </label>
+                <Select
+                  value={selectedBlock || "__ALL__"}
+                  onValueChange={(val) =>
+                    updateFilter(val === "__ALL__" ? "" : val, 1)
+                  }
+                >
+                  <SelectTrigger aria-label={t("common.allBlocks")}>
+                    <SelectValue placeholder={t("common.allBlocks")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__ALL__">{t("common.allBlocks")}</SelectItem>
+                    {blocksQuery.data?.results.map((b) => (
+                      <SelectItem key={b.id} value={b.lgd_code}>
+                        {pickLocalized(b.name_en, b.name_ta, i18n.language)} (
+                        {b.lgd_code})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("panchayatsPage.verificationAll")}
+                </label>
+                <Select
+                  value={verificationFilter}
+                  onValueChange={(value) =>
+                    setVerificationFilter(value as VerificationFilter)
+                  }
+                >
+                  <SelectTrigger aria-label="Filter by verification status">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      {t("panchayatsPage.verificationAll")}
+                    </SelectItem>
+                    <SelectItem value="verified">
+                      {t("panchayatsPage.verificationVerified")}
+                    </SelectItem>
+                    <SelectItem value="fresh">
+                      {t("panchayatsPage.verificationFresh")}
+                    </SelectItem>
+                    {demoMode && (
+                      <SelectItem value="demo">
+                        {t("panchayatsPage.verificationDemo")}
+                      </SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("panchayatsPage.sortNameAsc")}
+                </label>
+                <Select
+                  value={sortBy}
+                  onValueChange={(value) => setSortBy(value as SortOption)}
+                >
+                  <SelectTrigger aria-label="Sort village panchayats">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="name_asc">
+                      {t("panchayatsPage.sortNameAsc")}
+                    </SelectItem>
+                    <SelectItem value="name_desc">
+                      {t("panchayatsPage.sortNameDesc")}
+                    </SelectItem>
+                    <SelectItem value="block_asc">
+                      {t("panchayatsPage.sortBlockAsc")}
+                    </SelectItem>
+                    <SelectItem value="updated_desc">
+                      {t("panchayatsPage.sortUpdatedDesc")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </MobileFilterDrawer>
+
+            {/* Block filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[205px]">
               <Select
                 value={selectedBlock || "__ALL__"}
                 onValueChange={(val) =>
@@ -247,8 +387,8 @@ export function PanchayatsPage() {
               </Select>
             </div>
 
-            {/* Verification filter */}
-            <div className="w-full sm:w-auto min-w-[175px]">
+            {/* Verification filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[175px]">
               <Select
                 value={verificationFilter}
                 onValueChange={(value) =>
@@ -286,8 +426,8 @@ export function PanchayatsPage() {
               </Select>
             </div>
 
-            {/* Sort selector */}
-            <div className="w-full sm:w-auto min-w-[225px]">
+            {/* Sort selector (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[225px]">
               <Select
                 value={sortBy}
                 onValueChange={(value) => setSortBy(value as SortOption)}
@@ -331,7 +471,7 @@ export function PanchayatsPage() {
                 type="button"
                 onClick={() => setViewMode("grid")}
                 aria-pressed={viewMode === "grid"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "grid"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -344,7 +484,7 @@ export function PanchayatsPage() {
                 type="button"
                 onClick={() => setViewMode("list")}
                 aria-pressed={viewMode === "list"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "list"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -357,7 +497,7 @@ export function PanchayatsPage() {
                 type="button"
                 onClick={() => setViewMode("map")}
                 aria-pressed={viewMode === "map"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "map"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -428,7 +568,7 @@ export function PanchayatsPage() {
                       <div>
                         <Link
                           to={`/panchayats/${vp.id}`}
-                          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#087F80] hover:text-[#004D60] hover:underline transition-colors"
+                          className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#087F80] hover:text-[#004D60] hover:underline transition-colors"
                         >
                           <span>{t("panchayatsPage.viewProfile")}</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

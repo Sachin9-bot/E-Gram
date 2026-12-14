@@ -18,7 +18,15 @@ export function QuickAccessServices() {
     title: string;
     icon: typeof MapPin;
     tone: ServiceCardTone;
+    className?: string;
   }> = [
+    {
+      to: "/blocks",
+      title: t("nav.blocks"),
+      icon: LayoutGrid,
+      tone: "green",
+      className: "sm:hidden",
+    },
     {
       to: "/panchayats",
       title: t("home.serviceFindPanchayat"),
@@ -38,6 +46,12 @@ export function QuickAccessServices() {
       tone: "blue",
     },
     {
+      to: "/announcements",
+      title: t("home.serviceLatestAnnouncements"),
+      icon: Megaphone,
+      tone: "pink",
+    },
+    {
       to: "/schemes",
       title: t("home.serviceGovSchemes"),
       icon: Layers,
@@ -48,12 +62,7 @@ export function QuickAccessServices() {
       title: t("home.serviceGramaSabha"),
       icon: Users,
       tone: "green",
-    },
-    {
-      to: "/announcements",
-      title: t("home.serviceLatestAnnouncements"),
-      icon: Megaphone,
-      tone: "pink",
+      className: "hidden sm:flex",
     },
   ];
 
@@ -61,12 +70,12 @@ export function QuickAccessServices() {
     <section className="space-y-3.5">
       <div className="flex items-center gap-2">
         <LayoutGrid className="h-5 w-5 text-[#087F80]" aria-hidden="true" />
-        <h2 className="text-lg font-bold text-[#06283B] tracking-tight">
+        <h2 className="text-base sm:text-lg font-bold text-[#06283B] tracking-tight">
           {t("home.quickAccessTitle")}
         </h2>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
         {services.map((service) => (
           <ServiceShortcutCard
             key={service.to + service.tone}
@@ -74,6 +83,7 @@ export function QuickAccessServices() {
             title={service.title}
             icon={service.icon}
             tone={service.tone}
+            className={service.className}
           />
         ))}
       </div>

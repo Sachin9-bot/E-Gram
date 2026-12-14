@@ -22,6 +22,10 @@ import { usePublicBlocks, usePublicMeta } from "@/api/directory";
 import { useDemoMode } from "@/app/demoMode";
 import { AttachmentList } from "@/components/common/AttachmentList";
 import { DemoBadge } from "@/components/common/DemoBadge";
+import {
+  MobileFilterDrawer,
+  type ActiveFilterChip,
+} from "@/components/common/MobileFilterDrawer";
 import { NotAvailableText } from "@/components/common/NotAvailableText";
 import { PaginationBar } from "@/components/common/PaginationBar";
 import { SourceCitation } from "@/components/common/SourceCitation";
@@ -69,6 +73,7 @@ export function WorksPage() {
   const [financialYear, setFinancialYear] = useState("");
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedWork, setSelectedWork] =
     useState<PublicDevelopmentWorkItem | null>(null);
 
@@ -122,6 +127,41 @@ export function WorksPage() {
       <NotAvailableText />
     );
 
+  const activeChips: ActiveFilterChip[] = [];
+  if (block) {
+    const matched = blocksQuery.data?.results.find((b) => b.lgd_code === block);
+    activeChips.push({
+      key: "block",
+      label: matched
+        ? pickLocalized(matched.name_en, matched.name_ta, i18n.language)
+        : block,
+      onRemove: () => {
+        setBlock("");
+        setPage(1);
+      },
+    });
+  }
+  if (workStatus) {
+    activeChips.push({
+      key: "workStatus",
+      label: t(`civic.workStatus.${workStatus}`, { defaultValue: workStatus }),
+      onRemove: () => {
+        setWorkStatus("");
+        setPage(1);
+      },
+    });
+  }
+  if (financialYear) {
+    activeChips.push({
+      key: "fy",
+      label: `FY ${financialYear}`,
+      onRemove: () => {
+        setFinancialYear("");
+        setPage(1);
+      },
+    });
+  }
+
   return (
     <div className="pb-12">
       <SubpageHeroBanner
@@ -147,7 +187,7 @@ export function WorksPage() {
         demoMode={demoMode}
       />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 space-y-5">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 sm:pt-6 space-y-5">
         {/* Search, block, status, financial year, and view mode toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="relative w-full xl:max-w-[360px]">
@@ -164,13 +204,114 @@ export function WorksPage() {
               }}
               placeholder={t("worksPage.searchPlaceholder")}
               aria-label={t("worksPage.searchPlaceholder")}
-              className="h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+              className="h-11 sm:h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-base sm:text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Development Block filter */}
-            <div className="w-full sm:w-auto min-w-[200px]">
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+            <MobileFilterDrawer
+              open={filtersOpen}
+              onOpenChange={setFiltersOpen}
+              activeCount={activeChips.length}
+              chips={activeChips}
+              onClearAll={() => {
+                setBlock("");
+                setWorkStatus("");
+                setFinancialYear("");
+                setPage(1);
+              }}
+            >
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("common.allBlocks")}
+                </label>
+                <Select
+                  value={block || "__ALL__"}
+                  onValueChange={(val) => {
+                    setBlock(val === "__ALL__" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label={t("common.allBlocks")}>
+                    <SelectValue placeholder={t("common.allBlocks")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__ALL__">
+                      {t("common.allBlocks")}
+                    </SelectItem>
+                    {blocksQuery.data?.results.map((b) => (
+                      <SelectItem key={b.id} value={b.lgd_code}>
+                        {pickLocalized(b.name_en, b.name_ta, i18n.language)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("civic.allStatuses")}
+                </label>
+                <Select
+                  value={workStatus || "__ALL__"}
+                  onValueChange={(val) => {
+                    setWorkStatus(val === "__ALL__" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label={t("civic.allStatuses")}>
+                    <SelectValue placeholder={t("civic.allStatuses")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__ALL__">
+                      {t("civic.allStatuses")}
+                    </SelectItem>
+                    <SelectItem value="planned">
+                      {t("civic.workStatus.planned")}
+                    </SelectItem>
+                    <SelectItem value="in_progress">
+                      {t("civic.workStatus.in_progress")}
+                    </SelectItem>
+                    <SelectItem value="completed">
+                      {t("civic.workStatus.completed")}
+                    </SelectItem>
+                    <SelectItem value="halted">
+                      {t("civic.workStatus.halted")}
+                    </SelectItem>
+                    <SelectItem value="not_available">
+                      {t("civic.workStatus.not_available")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("civic.allYears")}
+                </label>
+                <Select
+                  value={financialYear || "__ALL__"}
+                  onValueChange={(val) => {
+                    setFinancialYear(val === "__ALL__" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label={t("civic.allYears")}>
+                    <SelectValue placeholder={t("civic.allYears")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__ALL__">{t("civic.allYears")}</SelectItem>
+                    <SelectItem value="2026-27">2026-27</SelectItem>
+                    <SelectItem value="2025-26">2025-26</SelectItem>
+                    <SelectItem value="2024-25">2024-25</SelectItem>
+                    <SelectItem value="2023-24">2023-24</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </MobileFilterDrawer>
+
+            {/* Development Block filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[200px]">
               <Select
                 value={block || "__ALL__"}
                 onValueChange={(val) => {
@@ -203,8 +344,8 @@ export function WorksPage() {
               </Select>
             </div>
 
-            {/* Work status filter */}
-            <div className="w-full sm:w-auto min-w-[175px]">
+            {/* Work status filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[175px]">
               <Select
                 value={workStatus || "__ALL__"}
                 onValueChange={(val) => {
@@ -247,8 +388,8 @@ export function WorksPage() {
               </Select>
             </div>
 
-            {/* Financial Year filter */}
-            <div className="w-full sm:w-auto min-w-[185px]">
+            {/* Financial Year filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[185px]">
               <Select
                 value={financialYear || "__ALL__"}
                 onValueChange={(val) => {
@@ -288,7 +429,7 @@ export function WorksPage() {
                 type="button"
                 onClick={() => setViewMode("grid")}
                 aria-pressed={viewMode === "grid"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "grid"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -301,7 +442,7 @@ export function WorksPage() {
                 type="button"
                 onClick={() => setViewMode("list")}
                 aria-pressed={viewMode === "list"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "list"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -385,9 +526,9 @@ export function WorksPage() {
                           {renderHeaderBadges(work)}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#64748B]">
-                          {renderWorkStatusPill(work.work_status)}
-                          <span className="text-slate-300" aria-hidden="true">
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1.5 text-xs text-[#64748B]">
+                          <div>{renderWorkStatusPill(work.work_status)}</div>
+                          <span className="hidden sm:inline text-slate-300" aria-hidden="true">
                             |
                           </span>
                           <span>
@@ -398,7 +539,7 @@ export function WorksPage() {
                               {work.work_code || <NotAvailableText />}
                             </span>
                           </span>
-                          <span className="text-slate-300" aria-hidden="true">
+                          <span className="hidden sm:inline text-slate-300" aria-hidden="true">
                             |
                           </span>
                           <span>
@@ -436,7 +577,7 @@ export function WorksPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedWork(work)}
-                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#087F80] hover:text-[#004D60] hover:underline transition-colors"
+                            className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#087F80] hover:text-[#004D60] hover:underline transition-colors"
                           >
                             <span>{t("worksPage.viewDetails")}</span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

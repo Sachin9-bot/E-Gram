@@ -14,6 +14,7 @@ import { DistrictOverviewStats } from "@/components/home/DistrictOverviewStats";
 import { HeroSection } from "@/components/home/HeroSection";
 import { QuickAccessServices } from "@/components/home/QuickAccessServices";
 import { Alert } from "@/components/ui/Alert";
+import { InstallAppCard } from "@/pwa/InstallAppCard";
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -48,8 +49,10 @@ export function HomePage() {
         demoMode={demoMode}
       />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-7 sm:pt-8 space-y-7">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 sm:pt-8 space-y-6 sm:space-y-7">
         <QuickAccessServices />
+
+        <InstallAppCard />
 
         <div className="grid gap-5 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-8 xl:col-span-9 flex flex-col">

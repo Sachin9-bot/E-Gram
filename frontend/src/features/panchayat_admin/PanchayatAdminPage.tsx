@@ -35,6 +35,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/common/StateV
 import { VerificationBadge } from "@/components/common/VerificationBadge";
 import { AdminPageBanner } from "@/components/layout/AdminPageBanner";
 import { Alert } from "@/components/ui/Alert";
+import { usePwa } from "@/pwa/context";
 import { PrivateAttachmentManager } from "./PrivateAttachmentManager";
 import { RecordWorkflowControls } from "./RecordWorkflowControls";
 
@@ -83,14 +84,15 @@ const announcementSchema = z.object({
 });
 
 const INPUT_CLASS =
-  "h-10 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] px-3.5 text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80] disabled:bg-slate-100 disabled:text-slate-600";
+  "min-h-[44px] md:min-h-0 h-11 md:h-10 w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] px-3.5 text-base md:text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80] disabled:bg-slate-100 disabled:text-slate-600";
 
 const TEXTAREA_CLASS =
-  "w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] px-3.5 py-2.5 text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80] disabled:bg-slate-100 disabled:text-slate-600";
+  "w-full rounded-xl border border-[#CBD8E4] bg-[#FAFBFD] px-3.5 py-2.5 text-base md:text-sm text-[#102438] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087F80] disabled:bg-slate-100 disabled:text-slate-600";
 
 export function PanchayatAdminPage() {
   const { t } = useTranslation();
   const { data: user } = useCurrentUser();
+  const { setHasUnsavedChanges } = usePwa();
   const isOperator = user?.roles.includes("PANCHAYAT_OPERATOR") ?? false;
 
   const panchayatsQuery = useAdminPanchayats();
@@ -144,6 +146,34 @@ export function PanchayatAdminPage() {
       });
     }
   }, [selectedPanchayat, profileForm]);
+
+  const anyDirty =
+    profileForm.formState.isDirty ||
+    facilityForm.formState.isDirty ||
+    workForm.formState.isDirty ||
+    announcementForm.formState.isDirty;
+
+  useEffect(() => {
+    setHasUnsavedChanges(anyDirty);
+    return () => setHasUnsavedChanges(false);
+  }, [anyDirty, setHasUnsavedChanges]);
+
+  useEffect(() => {
+    if (!anyDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [anyDirty]);
+
+  const confirmDiscardIfDirty = () => {
+    if (!anyDirty) return true;
+    return window.confirm(
+      "You have unsaved draft changes. Switch away and discard unsaved edits?",
+    );
+  };
 
   if (panchayatsQuery.isLoading) return <LoadingState />;
   if (panchayatsQuery.isError) {
@@ -207,7 +237,7 @@ export function PanchayatAdminPage() {
 
       {/* Combined tabs + assigned panchayat selector */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -216,11 +246,12 @@ export function PanchayatAdminPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => {
+                  if (tab.key !== activeTab && !confirmDiscardIfDirty()) return;
                   setActiveTab(tab.key);
                   setFeedback(null);
                 }}
                 aria-pressed={isActive}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-[13px] font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] sm:min-h-0 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-[13px] font-semibold transition-colors ${
                   isActive
                     ? "border-[#004D60] bg-[#004D60] text-white shadow-sm"
                     : "border-[#DCE5EC] bg-white text-[#102438] hover:bg-slate-50"
@@ -236,7 +267,7 @@ export function PanchayatAdminPage() {
           })}
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <label
             htmlFor="assigned-panchayat-select"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] whitespace-nowrap"
@@ -248,10 +279,11 @@ export function PanchayatAdminPage() {
             id="assigned-panchayat-select"
             value={activePanchayatId}
             onChange={(e) => {
+              if (!confirmDiscardIfDirty()) return;
               setSelectedId(e.target.value);
               setFeedback(null);
             }}
-            className="h-10 min-w-[240px] rounded-xl border border-[#DCE5EC] bg-white px-3 text-xs sm:text-sm font-medium text-[#06283B] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+            className="min-h-[44px] sm:min-h-0 h-11 sm:h-10 w-full sm:w-auto sm:min-w-[240px] rounded-xl border border-[#DCE5EC] bg-white px-3 text-base sm:text-sm font-medium text-[#06283B] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#087F80]"
           >
             {panchayatsQuery.data?.map((vp) => (
               <option key={vp.id} value={vp.id}>
@@ -292,7 +324,7 @@ export function PanchayatAdminPage() {
             })}
             className="space-y-4"
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-[#102438] mb-1.5">
                   Overview (English) <span className="text-red-600">*</span>
@@ -408,7 +440,7 @@ export function PanchayatAdminPage() {
                 <button
                   type="submit"
                   disabled={updatePanchayat.isPending}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
+                  className="inline-flex min-h-[44px] sm:min-h-0 h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
                 >
                   <Save className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -456,7 +488,7 @@ export function PanchayatAdminPage() {
                     handleError(err);
                   }
                 })}
-                className="grid gap-4 sm:grid-cols-2"
+                className="grid gap-4 grid-cols-1 md:grid-cols-2"
               >
                 <div>
                   <label className="block text-xs font-semibold text-[#102438] mb-1.5">
@@ -541,11 +573,11 @@ export function PanchayatAdminPage() {
                     className={INPUT_CLASS}
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2">
                   <button
                     type="submit"
                     disabled={createFacility.isPending}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
+                    className="inline-flex min-h-[44px] sm:min-h-0 h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
                   >
                     <Save className="h-4 w-4" aria-hidden="true" />
                     <span>{t("adminPortal.saveDraft")}</span>
@@ -608,7 +640,7 @@ export function PanchayatAdminPage() {
                     handleError(err);
                   }
                 })}
-                className="grid gap-4 sm:grid-cols-2"
+                className="grid gap-4 grid-cols-1 md:grid-cols-2"
               >
                 <div>
                   <label className="block text-xs font-semibold text-[#102438] mb-1.5">
@@ -678,11 +710,11 @@ export function PanchayatAdminPage() {
                     ))}
                   </select>
                 </div>
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2">
                   <button
                     type="submit"
                     disabled={createWork.isPending}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
+                    className="inline-flex min-h-[44px] sm:min-h-0 h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
                   >
                     <Save className="h-4 w-4" aria-hidden="true" />
                     <span>{t("adminPortal.saveDraft")}</span>
@@ -746,7 +778,7 @@ export function PanchayatAdminPage() {
                     handleError(err);
                   }
                 })}
-                className="grid gap-4 sm:grid-cols-2"
+                className="grid gap-4 grid-cols-1 md:grid-cols-2"
               >
                 <div>
                   <label className="block text-xs font-semibold text-[#102438] mb-1.5">
@@ -796,7 +828,7 @@ export function PanchayatAdminPage() {
                     ))}
                   </select>
                 </div>
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2">
                   <label className="block text-xs font-semibold text-[#102438] mb-1.5">
                     Summary
                   </label>
@@ -806,11 +838,11 @@ export function PanchayatAdminPage() {
                     className={TEXTAREA_CLASS}
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2">
                   <button
                     type="submit"
                     disabled={createAnnouncement.isPending}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
+                    className="inline-flex min-h-[44px] sm:min-h-0 h-11 sm:h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#004D60] hover:bg-[#087F80] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm disabled:opacity-50 transition-colors"
                   >
                     <Save className="h-4 w-4" aria-hidden="true" />
                     <span>{t("adminPortal.saveDraft")}</span>

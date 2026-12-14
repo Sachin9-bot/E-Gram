@@ -103,7 +103,7 @@ export function AnnouncementsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={t("civic.officialNoticeLink")}
-                      className="rounded-lg border border-[#DCE5EC] bg-white p-2 text-[#087F80] hover:bg-[#E7F6F5] shrink-0 transition-colors"
+                      className="rounded-lg border border-[#DCE5EC] bg-white min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 flex items-center justify-center text-[#087F80] hover:bg-[#E7F6F5] shrink-0 transition-colors"
                     >
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
@@ -164,7 +164,7 @@ export function AnnouncementsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={t("civic.visitOfficialPortal")}
-                      className="rounded-lg border border-[#DCE5EC] bg-white p-2 text-[#087F80] hover:bg-[#E7F6F5] shrink-0 transition-colors"
+                      className="rounded-lg border border-[#DCE5EC] bg-white min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-2 flex items-center justify-center text-[#087F80] hover:bg-[#E7F6F5] shrink-0 transition-colors"
                     >
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </a>
@@ -193,7 +193,7 @@ export function AnnouncementsSection({
         </div>
         <Link
           to="/about"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white hover:bg-[#E7F6F5] px-4 py-2 text-xs sm:text-sm font-semibold text-[#004D60] shrink-0 transition-colors"
+          className="inline-flex min-h-[44px] w-full md:w-auto items-center justify-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white hover:bg-[#E7F6F5] px-4 py-2 text-xs sm:text-sm font-semibold text-[#004D60] shrink-0 transition-colors"
         >
           <span>{t("home.learnGovernance")}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

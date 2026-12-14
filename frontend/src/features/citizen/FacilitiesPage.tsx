@@ -23,6 +23,10 @@ import { usePublicBlocks, usePublicMeta } from "@/api/directory";
 import { useDemoMode } from "@/app/demoMode";
 import { AttachmentList } from "@/components/common/AttachmentList";
 import { DemoBadge } from "@/components/common/DemoBadge";
+import {
+  MobileFilterDrawer,
+  type ActiveFilterChip,
+} from "@/components/common/MobileFilterDrawer";
 import { NotAvailableText } from "@/components/common/NotAvailableText";
 import { PaginationBar } from "@/components/common/PaginationBar";
 import { SourceCitation } from "@/components/common/SourceCitation";
@@ -68,6 +72,7 @@ export function FacilitiesPage() {
   const [opStatus, setOpStatus] = useState("");
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const metaQuery = usePublicMeta();
   const categoriesQuery = useFacilityCategories();
@@ -89,6 +94,46 @@ export function FacilitiesPage() {
   const isJsdom =
     typeof navigator !== "undefined" &&
     navigator.userAgent.toLowerCase().includes("jsdom");
+
+  const activeChips: ActiveFilterChip[] = [];
+  if (category) {
+    const matchedCat = categoriesQuery.data?.find((c) => c.slug === category);
+    activeChips.push({
+      key: "category",
+      label: matchedCat
+        ? pickLocalized(matchedCat.name_en, matchedCat.name_ta, i18n.language)
+        : category,
+      onRemove: () => {
+        setCategory("");
+        setPage(1);
+      },
+    });
+  }
+  if (block) {
+    const matchedBlock = blocksQuery.data?.results.find(
+      (b) => b.lgd_code === block,
+    );
+    activeChips.push({
+      key: "block",
+      label: matchedBlock
+        ? pickLocalized(matchedBlock.name_en, matchedBlock.name_ta, i18n.language)
+        : block,
+      onRemove: () => {
+        setBlock("");
+        setPage(1);
+      },
+    });
+  }
+  if (opStatus) {
+    activeChips.push({
+      key: "status",
+      label: t(`civic.opStatus.${opStatus}`, { defaultValue: opStatus }),
+      onRemove: () => {
+        setOpStatus("");
+        setPage(1);
+      },
+    });
+  }
 
   const renderHeaderBadges = (item: PublicFacilityItem) => (
     <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
@@ -142,7 +187,7 @@ export function FacilitiesPage() {
         demoMode={demoMode}
       />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 space-y-5">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 sm:pt-6 space-y-5">
         {/* Search, category, block, operational status, and view mode toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="relative w-full xl:max-w-[360px]">
@@ -159,13 +204,114 @@ export function FacilitiesPage() {
               }}
               placeholder={t("facilitiesPage.searchPlaceholder")}
               aria-label={t("facilitiesPage.searchPlaceholder")}
-              className="h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
+              className="h-11 sm:h-10 w-full rounded-xl border border-[#DCE5EC] bg-white pl-10 pr-4 text-base sm:text-sm text-[#102438] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(6,40,59,0.03)] focus:outline-none focus:ring-2 focus:ring-[#087F80]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Category filter */}
-            <div className="w-full sm:w-auto min-w-[185px]">
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+            <MobileFilterDrawer
+              open={filtersOpen}
+              onOpenChange={setFiltersOpen}
+              activeCount={activeChips.length}
+              chips={activeChips}
+              onClearAll={() => {
+                setCategory("");
+                setBlock("");
+                setOpStatus("");
+                setPage(1);
+              }}
+            >
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("civic.allCategories")}
+                </label>
+                <Select
+                  value={category || "__ALL__"}
+                  onValueChange={(val) => {
+                    setCategory(val === "__ALL__" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label={t("civic.allCategories")}>
+                    <SelectValue placeholder={t("civic.allCategories")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__ALL__">
+                      {t("civic.allCategories")}
+                    </SelectItem>
+                    {categoriesQuery.data?.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.slug}>
+                        {pickLocalized(cat.name_en, cat.name_ta, i18n.language)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("common.allBlocks")}
+                </label>
+                <Select
+                  value={block || "__ALL__"}
+                  onValueChange={(val) => {
+                    setBlock(val === "__ALL__" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label={t("common.allBlocks")}>
+                    <SelectValue placeholder={t("common.allBlocks")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__ALL__">
+                      {t("common.allBlocks")}
+                    </SelectItem>
+                    {blocksQuery.data?.results.map((b) => (
+                      <SelectItem key={b.id} value={b.lgd_code}>
+                        {pickLocalized(b.name_en, b.name_ta, i18n.language)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#102438]">
+                  {t("civic.allStatuses")}
+                </label>
+                <Select
+                  value={opStatus || "__ALL__"}
+                  onValueChange={(val) => {
+                    setOpStatus(val === "__ALL__" ? "" : val);
+                    setPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label={t("civic.allStatuses")}>
+                    <SelectValue placeholder={t("civic.allStatuses")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__ALL__">
+                      {t("civic.allStatuses")}
+                    </SelectItem>
+                    <SelectItem value="functional">
+                      {t("civic.opStatus.functional")}
+                    </SelectItem>
+                    <SelectItem value="partial">
+                      {t("civic.opStatus.partial")}
+                    </SelectItem>
+                    <SelectItem value="non_functional">
+                      {t("civic.opStatus.non_functional")}
+                    </SelectItem>
+                    <SelectItem value="not_available">
+                      {t("civic.opStatus.not_available")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </MobileFilterDrawer>
+
+            {/* Category filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[185px]">
               <Select
                 value={category || "__ALL__"}
                 onValueChange={(val) => {
@@ -198,8 +344,8 @@ export function FacilitiesPage() {
               </Select>
             </div>
 
-            {/* Development Block filter */}
-            <div className="w-full sm:w-auto min-w-[195px]">
+            {/* Development Block filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[195px]">
               <Select
                 value={block || "__ALL__"}
                 onValueChange={(val) => {
@@ -232,8 +378,8 @@ export function FacilitiesPage() {
               </Select>
             </div>
 
-            {/* Operational status filter */}
-            <div className="w-full sm:w-auto min-w-[175px]">
+            {/* Operational status filter (desktop) */}
+            <div className="hidden lg:block w-auto min-w-[175px]">
               <Select
                 value={opStatus || "__ALL__"}
                 onValueChange={(val) => {
@@ -283,7 +429,7 @@ export function FacilitiesPage() {
                 type="button"
                 onClick={() => setViewMode("grid")}
                 aria-pressed={viewMode === "grid"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "grid"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -296,7 +442,7 @@ export function FacilitiesPage() {
                 type="button"
                 onClick={() => setViewMode("list")}
                 aria-pressed={viewMode === "list"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "list"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -309,7 +455,7 @@ export function FacilitiesPage() {
                 type="button"
                 onClick={() => setViewMode("map")}
                 aria-pressed={viewMode === "map"}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   viewMode === "map"
                     ? "bg-[#004D60] text-white shadow-sm"
                     : "text-[#334155] hover:bg-slate-100"
@@ -419,7 +565,7 @@ export function FacilitiesPage() {
                         <div>
                           <Link
                             to={`/panchayats/${item.panchayat_id}`}
-                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#087F80] hover:text-[#004D60] hover:underline transition-colors"
+                            className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#087F80] hover:text-[#004D60] hover:underline transition-colors"
                           >
                             <span>{t("facilitiesPage.viewProfile")}</span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

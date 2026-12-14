@@ -56,7 +56,7 @@ export function PrivateAttachmentManager({
         </div>
 
         {canUpload && (
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white px-3.5 py-2 font-semibold text-[#004D60] hover:bg-[#E7F6F5] hover:border-[#087F80] shadow-sm transition-colors shrink-0">
+          <label className="inline-flex min-h-[44px] sm:min-h-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE5EC] bg-white px-3.5 py-2 font-semibold text-[#004D60] hover:bg-[#E7F6F5] hover:border-[#087F80] shadow-sm transition-colors shrink-0">
             <UploadCloud
               className="h-4 w-4 text-[#087F80]"
               aria-hidden="true"
@@ -88,9 +88,9 @@ export function PrivateAttachmentManager({
                 href={att.download_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#087F80] hover:underline font-medium"
+                className="inline-flex min-h-[36px] items-center gap-1.5 text-[#087F80] hover:underline font-medium break-all"
               >
-                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                <FileDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{att.original_filename}</span>
               </a>
               <Badge variant={att.is_public_approved ? "verified" : "neutral"}>
